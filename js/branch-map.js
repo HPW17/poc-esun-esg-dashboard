@@ -6,27 +6,32 @@ export const BRANCH_COLORS = {
   "Not started": "#9AA3AD",
 };
 
-// Schematic anchor positions (fractions of canvas width and height).
-const ANCHORS = {
-  North: [0.5, 0.2],
-  Central: [0.42, 0.47],
-  South: [0.46, 0.76],
-  East: [0.82, 0.47],
-};
+// Ministry of the Interior county boundaries, distributed via taiwan-atlas (MIT).
+// Data: 內政部國土測繪中心 (Open Government Data License v1.0).
+const MAP_URL = "https://cdn.jsdelivr.net/npm/taiwan-atlas/counties-10t.json";
 
-// Rough, simplified outline of the main island. Schematic only.
-const OUTLINE = [
-  [0.52, 0.05], [0.6, 0.12], [0.62, 0.3], [0.66, 0.45], [0.6, 0.6],
-  [0.55, 0.8], [0.5, 0.95], [0.42, 0.85], [0.4, 0.65], [0.36, 0.45],
-  [0.38, 0.25], [0.45, 0.1],
-];
+// Geographic view window (degrees). Includes Penghu, excludes Kinmen and Matsu.
+const MIN_LNG = 119.3;
+const MAX_LNG = 122.1;
+const MIN_LAT = 21.8;
+const MAX_LAT = 25.4;
 
+// Equirectangular projection, corrected for latitude.
+const KX = Math.cos((((MIN_LAT + MAX_LAT) / 2) * Math.PI) / 180);
+const UNITS_W = (MAX_LNG - MIN_LNG) * KX;
+const UNITS_H = MAX_LAT - MIN_LAT;
+
+// Spacing between branches in the same district, in degrees.
+const JITTER_LNG = 0.025;
+const JITTER_LAT = 0.02;
 const HIT_RADIUS = 14;
 
 let canvas, ctx, tooltip, onSelect = () => {};
 let branches = [];
 let points = [];
 let hover = null;
+let features = null;
+let pxPerUnit = 1;
 
 export function mountBranchMap(el, tip, selectHandler) {
   canvas = el;
@@ -56,11 +61,13 @@ export function mountBranchMap(el, tip, selectHandler) {
   });
 
   el.addEventListener("click", (e) => {
-    const hit = nearest(...Object.values(pos(e)));
+    const { x, y } = pos(e);
+    const hit = nearest(x, y);
     if (hit) onSelect(hit.branch);
   });
 
   window.addEventListener("resize", refreshBranchMap);
+  loadMap();
 }
 
 export function updateBranchMap(list) {
@@ -76,6 +83,26 @@ export function refreshBranchMap() {
   draw();
 }
 
+async function loadMap() {
+  try {
+    const res = await fetch(MAP_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const topo = await res.json();
+    // Expected object name is "counties". If it differs, check Object.keys(topo.objects).
+    features = topojson.feature(topo, topo.objects.counties).features;
+    refreshBranchMap();
+  } catch (err) {
+    console.error("Taiwan map failed to load; branch dots will still show.", err);
+  }
+}
+
+function toPixel(lng, lat) {
+  return {
+    x: (lng - MIN_LNG) * KX * pxPerUnit,
+    y: (MAX_LAT - lat) * pxPerUnit,
+  };
+}
+
 function pos(e) {
   const r = canvas.getBoundingClientRect();
   return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -85,7 +112,8 @@ function size() {
   const w = canvas.clientWidth;
   if (!w) return;
   const dpr = window.devicePixelRatio || 1;
-  const h = Math.round(w * 0.85);
+  const h = Math.round((w * UNITS_H) / UNITS_W);
+  pxPerUnit = w / UNITS_W;
   canvas.style.height = `${h}px`;
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
@@ -93,18 +121,19 @@ function size() {
 }
 
 function layout() {
-  const w = canvas.clientWidth;
-  const h = canvas.clientHeight;
   const seen = {};
-  points = branches.map((b) => {
-    const i = (seen[b.region] = (seen[b.region] ?? -1) + 1);
-    const [ax, ay] = ANCHORS[b.region] ?? [0.5, 0.5];
-    return {
-      branch: b,
-      x: (ax + ((i % 3) - 1) * 0.07) * w,
-      y: (ay + Math.floor(i / 3) * 0.07) * h,
-    };
-  });
+  points = [];
+  for (const b of branches) {
+    if (!b.approx_coords) {
+      console.warn(`${b.name} has no approx_coords; skipped on map.`);
+      continue;
+    }
+    const key = b.district ?? b.region;
+    const i = (seen[key] = (seen[key] ?? -1) + 1);
+    const lng = b.approx_coords.lng + ((i % 3) - 1) * JITTER_LNG;
+    const lat = b.approx_coords.lat - Math.floor(i / 3) * JITTER_LAT;
+    points.push({ branch: b, ...toPixel(lng, lat) });
+  }
 }
 
 function nearest(x, y) {
@@ -120,20 +149,40 @@ function nearest(x, y) {
   return best;
 }
 
+function tracePolygon(geom) {
+  const polygons =
+    geom.type === "Polygon" ? [geom.coordinates]
+    : geom.type === "MultiPolygon" ? geom.coordinates
+    : [];
+  ctx.beginPath();
+  for (const polygon of polygons) {
+    for (const ring of polygon) {
+      ring.forEach(([lng, lat], i) => {
+        const { x, y } = toPixel(lng, lat);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+    }
+  }
+}
+
 function draw() {
   if (!ctx || !canvas.clientWidth) return;
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   ctx.clearRect(0, 0, w, h);
 
-  ctx.beginPath();
-  OUTLINE.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x * w, y * h) : ctx.lineTo(x * w, y * h)));
-  ctx.closePath();
-  ctx.fillStyle = "rgba(11,143,122,0.07)";
-  ctx.fill();
-  ctx.strokeStyle = "rgba(11,143,122,0.35)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
+  if (features) {
+    ctx.fillStyle = "rgba(11,143,122,0.08)";
+    ctx.strokeStyle = "rgba(11,143,122,0.45)";
+    ctx.lineWidth = 1;
+    for (const f of features) {
+      tracePolygon(f.geometry);
+      ctx.fill("evenodd");
+      ctx.stroke();
+    }
+  }
 
   for (const p of points) {
     const isHover = hover && hover.branch.branch_id === p.branch.branch_id;
