@@ -1,0 +1,121 @@
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: var(--space-4) var(--space-2);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.sidebar .brand {
+  font-weight: 700;
+  color: var(--primary-text);
+  margin-bottom: var(--space-4);
+  padding: 0 var(--space-1);
+}
+
+.sidebar nav a {
+  display: block;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.sidebar nav a:hover { background: var(--primary-soft); }
+
+.sidebar nav a[aria-current="page"] {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.sidebar .later {
+  padding: 10px 12px;
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+
+.content {
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+}
+
+.page-header { margin-bottom: var(--space-3); }
+.page-header .lead {
+  color: var(--ink-muted);
+  max-width: 680px;
+  font-size: 18px;
+}
+
+.filter-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) 0;
+  margin-bottom: var(--space-3);
+  background: var(--bg);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+}
+
+.grid--kpi { grid-template-columns: repeat(3, 1fr); }
+.grid--two { grid-template-columns: 2fr 1fr; }
+
+.site-footer {
+  margin-top: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+}
+
+@media (max-width: 1023px) {
+  .grid--kpi { grid-template-columns: 1fr; }
+  .grid--two { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .app { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .main { padding: var(--space-2); }
+}
