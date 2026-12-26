@@ -80,12 +80,15 @@
           <p class="card__footnote" id="renew-note"></p>
         </div>
         <div class="card" style="margin-top:24px">
-          <div class="card__title" data-i18n="scenario_title">情境模擬：再生能源占比</div>
+          <div class="card__title">情境模擬：每年提高再生能源占比</div>
           <label style="display:block;margin:12px 0">
-            <span id="scenario-label">再生能源占比：50%</span>
-            <input id="scenario-slider" type="range" min="0" max="100" step="1" value="50" style="width:100%">
+            <span id="scenario-label">每年提高 3 個百分點</span>
+            <input id="scenario-slider" type="range" min="1" max="10" step="0.5" value="3" style="width:100%">
           </label>
           <p class="card__takeaway" id="scenario-result"></p>
+          <p class="card__takeaway" id="scenario-gap"></p>
+          <div class="chart-box"><canvas id="scenario-chart" role="img" aria-label="Renewable share path to target"></canvas></div>
+          <p class="card__footnote" id="scenario-carbon"></p>
           <p class="card__footnote" id="scenario-note"></p>
         </div>
       </section>
