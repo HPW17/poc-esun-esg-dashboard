@@ -5,6 +5,7 @@
     "scope12_reduction_2030_basis": "SBT near-term target vs. 2020 base",
     "renewable_domestic_2030_pct": 100,
     "renewable_domestic_2030_year": 2030,
+    "overseas_renewable_illustrative_pct": 30,
     "renewable_overseas_2040_pct": 100,
     "green_buildings_2027_pct": 100,
     "net_zero_year": 2050
