@@ -117,6 +117,7 @@ function render() {
   renderTable(list);
   renderKwhChart(list);
   renderRenewable(list);
+  renderComparison();
   renderScenario(list);
   renderBuildings(list);
   updateBranchMap(list);
@@ -225,6 +226,23 @@ function renderRenewable(list) {
 
   requestAnimationFrame(() => {
     document.getElementById("renew-bar").style.width = `${Math.min(100, r.value_pct)}%`;
+  });
+}
+
+function renderComparison() {
+  const { renewable_share_domestic: r } = state.data.published;
+  const overseas = state.data.config.overseas_renewable_illustrative_pct;
+
+  document.getElementById("domestic-pct").textContent = `${r.value_pct}%`;
+  document.getElementById("overseas-pct").textContent = `${overseas}%`;
+  document.getElementById("overseas-note").textContent = loc({
+    "zh-TW": "海外據點（示意）",
+    en: "Overseas branches (illustrative)",
+  });
+
+  requestAnimationFrame(() => {
+    document.getElementById("domestic-bar").style.width = `${Math.min(100, r.value_pct)}%`;
+    document.getElementById("overseas-bar").style.width = `${Math.min(100, overseas)}%`;
   });
 }
 
