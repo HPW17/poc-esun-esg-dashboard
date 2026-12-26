@@ -90,3 +90,20 @@ export function branchEmissionsKg(branch, gridFactor) {
   const annualKwh = branch.monthly_kwh.reduce((a, b) => a + b, 0);
   return annualKwh * gridFactor * (1 - branch.renewable_share / 100);
 }
+
+// Year when domestic renewable share reaches the target, at a steady pace per year.
+export function yearsToTarget(startPct, pctPerYear, targetPct, startYear) {
+  if (pctPerYear <= 0) return null;
+  const years = Math.ceil((targetPct - startPct) / pctPerYear);
+  return startYear + Math.max(0, years);
+}
+
+// Year-by-year path from startYear to the target year, capped at the target.
+export function renewablePath(startPct, pctPerYear, targetPct, startYear, endYear) {
+  const path = [];
+  for (let y = startYear; y <= endYear; y++) {
+    const pct = Math.min(targetPct, startPct + pctPerYear * (y - startYear));
+    path.push({ year: y, pct: Math.round(pct * 10) / 10 });
+  }
+  return path;
+}
