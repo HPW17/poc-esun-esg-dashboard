@@ -5,6 +5,8 @@ import {
   monthlyKwhTotals,
   branchEmissionsKg,
   countByStatus,
+  yearsToTarget,
+  renewablePath,
 } from "./calculations.js";
 import { mountBranchMap, updateBranchMap, refreshBranchMap, BRANCH_COLORS } from "./branch-map.js";
 import { renderProgressRing } from "./progress-ring.js";
@@ -14,9 +16,11 @@ const MONTHS = {
   "zh-TW": ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
 };
+const TREE_T_PER_YEAR = 0.02; // illustrative: tonnes of CO2 absorbed per tree per year
 
 let kwhChart = null;
 let panelChart = null;
+let scenarioChart = null;
 let scenarioList = [];
 
 const fmt = (n) => Math.round(n).toLocaleString(state.lang === "zh-TW" ? "zh-TW" : "en-US");
@@ -49,6 +53,7 @@ function selectTab(tab) {
     panel.hidden = panel.id !== tab.getAttribute("aria-controls");
   });
   kwhChart?.resize();
+  scenarioChart?.resize();
   if (tab.getAttribute("aria-controls") === "tab-buildings") refreshBranchMap();
 }
 
@@ -228,23 +233,87 @@ function renderScenario(list) {
   scenarioList = list;
 
   const update = () => {
-    const s = Number(slider.value);
-    const kwh = scenarioList.reduce((sum, b) => sum + annualKwh(b), 0);
-    const tonnesAtS = (kwh * factor() * (1 - s / 100)) / 1000;
-    const tonnesAtZero = (kwh * factor()) / 1000;
-    const reduction = tonnesAtZero ? Math.round((1 - tonnesAtS / tonnesAtZero) * 100) : 0;
+    const pace = Number(slider.value);
+    const { renewable_share_domestic: r } = state.data.published;
+    const { renewable_domestic_2030_pct: targetPct, renewable_domestic_2030_year: targetYear } =
+      state.data.config.targets;
+    const startPct = r.value_pct;
+    const startYear = r.year;
+
+    const reachYear = yearsToTarget(startPct, pace, targetPct, startYear);
+    const gap = reachYear - targetYear;
 
     document.getElementById("scenario-label").textContent = loc({
-      "zh-TW": `再生能源占比：${s}%`,
-      en: `Renewable share: ${s}%`,
+      "zh-TW": `每年提高 ${pace} 個百分點`,
+      en: `Raising the share by ${pace} points per year`,
     });
     document.getElementById("scenario-result").textContent = loc({
-      "zh-TW": `估計排放約 ${fmt(tonnesAtS)} 公噸，相較於 0% 情境減少 ${reduction}%`,
-      en: `Estimated emissions of about ${fmt(tonnesAtS)} t, ${reduction}% below the 0% scenario`,
+      "zh-TW": `按此速度，${reachYear} 年可達 ${targetPct}%（示意）`,
+      en: `At this pace, ${targetPct}% is reached in ${reachYear} (illustrative)`,
+    });
+    document.getElementById("scenario-gap").textContent = loc({
+      "zh-TW":
+        gap === 0
+          ? `恰好與 ${targetYear} 年目標同年達標`
+          : gap < 0
+            ? `比 ${targetYear} 年目標提早 ${-gap} 年`
+            : `比 ${targetYear} 年目標晚 ${gap} 年`,
+      en:
+        gap === 0
+          ? `Exactly on the ${targetYear} target year`
+          : gap < 0
+            ? `${-gap} years ahead of the ${targetYear} target`
+            : `${gap} years behind the ${targetYear} target`,
+    });
+
+    const endYear = Math.max(reachYear, targetYear);
+    const years = [];
+    for (let y = startYear; y <= endYear; y++) years.push(y);
+    const path = renewablePath(startPct, pace, targetPct, startYear, endYear).map((p) => p.pct);
+    const straight = years.map((y) =>
+      Math.min(targetPct, startPct + ((targetPct - startPct) * (y - startYear)) / (targetYear - startYear))
+    );
+
+    scenarioChart?.destroy();
+    scenarioChart = new Chart(document.getElementById("scenario-chart"), {
+      type: "line",
+      data: {
+        labels: years,
+        datasets: [
+          {
+            label: loc({ "zh-TW": "情境路徑（示意）", en: "Scenario path (illustrative)" }),
+            data: path,
+            borderColor: cssVar("--primary"),
+            tension: 0.2,
+            pointRadius: 2,
+          },
+          {
+            label: loc({ "zh-TW": "直線目標路徑", en: "Straight-line target path" }),
+            data: straight,
+            borderColor: cssVar("--accent"),
+            borderDash: [6, 4],
+            pointRadius: 0,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: true, position: "bottom" } },
+        scales: { y: { min: 0, max: 100, title: { display: true, text: "%" } } },
+      },
+    });
+
+    const kwh = scenarioList.reduce((sum, b) => sum + annualKwh(b), 0);
+    const avoidedT = (kwh * factor() * (targetPct - startPct)) / 100 / 1000;
+    const trees = avoidedT / TREE_T_PER_YEAR;
+    document.getElementById("scenario-carbon").textContent = loc({
+      "zh-TW": `達標後每年約減少 ${fmt(avoidedT)} 公噸排放，相當於約 ${fmt(trees)} 棵樹一年的吸收量（示意換算：每棵樹約 ${TREE_T_PER_YEAR} 公噸/年）`,
+      en: `Once the target is met, about ${fmt(avoidedT)} t less emitted per year, roughly the annual uptake of ${fmt(trees)} trees (illustrative: ${TREE_T_PER_YEAR} t per tree per year)`,
     });
     document.getElementById("scenario-note").textContent = loc({
-      "zh-TW": "依篩選範圍內分行的用電量與示意電網排放係數估算，僅供示意。",
-      en: "Estimated from branch electricity in view and the illustrative grid factor. For illustration only.",
+      "zh-TW": "依篩選範圍內分行的示意用電量與示意電網排放係數估算，僅供示意。",
+      en: "Estimated from illustrative branch electricity in view and the illustrative grid factor. For illustration only.",
     });
   };
 
