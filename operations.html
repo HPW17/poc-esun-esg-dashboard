@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>營運據點 · 玉山 ESG 永續績效儀表板</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">E.SUN ESG</div>
+    <nav aria-label="Main navigation">
+      <a href="index.html" data-i18n="nav_overview">總覽</a>
+      <a href="operations.html" aria-current="page" data-i18n="nav_operations">營運據點</a>
+      <a href="roadmap.html" data-i18n="nav_roadmap">路線圖與目標</a>
+    </nav>
+    <div class="later" data-i18n="nav_scope3_later">範疇三・暫緩</div>
+  </aside>
+
+  <div class="main">
+    <div class="content">
+      <div class="topbar">
+        <span class="badge-illustrative" data-i18n="badge_illustrative">示意數據</span>
+        <span class="topbar__right">
+          <span id="last-updated"></span>
+          <button id="lang-toggle" type="button">EN</button>
+        </span>
+      </div>
+
+      <header class="page-header">
+        <h1 id="headline"></h1>
+        <p class="lead" id="lead"></p>
+      </header>
+
+      <div class="filter-bar">
+        <label><span data-i18n="filter_region">區域</span>
+          <select id="f-region" class="control"></select>
+        </label>
+        <label><span data-i18n="filter_status">狀態</span>
+          <select id="f-status" class="control"></select>
+        </label>
+        <label class="grow">
+          <span class="visually-hidden" data-i18n="search_branch">搜尋分行</span>
+          <input id="f-query" class="control" type="search">
+        </label>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button role="tab" id="t-emissions" aria-controls="tab-emissions" aria-selected="true" data-i18n="tab_emissions">用電與排放</button>
+        <button role="tab" id="t-renewable" aria-controls="tab-renewable" aria-selected="false" data-i18n="tab_renewable">再生能源</button>
+        <button role="tab" id="t-buildings" aria-controls="tab-buildings" aria-selected="false" data-i18n="tab_buildings">綠建築與分行</button>
+      </div>
+
+      <section role="tabpanel" id="tab-emissions" aria-labelledby="t-emissions">
+        <div class="grid grid--kpi" id="emissions-summary"></div>
+        <div class="card" style="margin-top:24px">
+          <div class="card__title" id="kwh-title"></div>
+          <div class="chart-box"><canvas id="kwh-chart" role="img" aria-label="Monthly electricity in view"></canvas></div>
+        </div>
+        <div class="card table-wrap" style="margin-top:24px">
+          <table class="table">
+            <thead id="branch-head"></thead>
+            <tbody id="branch-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="tab-renewable" aria-labelledby="t-renewable" hidden>
+        <div class="card">
+          <div class="card__title" id="renew-title"></div>
+          <div class="progress big"><div class="progress__bar" id="renew-bar"></div></div>
+          <p class="card__takeaway" id="renew-text"></p>
+          <p class="card__footnote" id="renew-note"></p>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="tab-buildings" aria-labelledby="t-buildings" hidden>
+        <div class="grid grid--two">
+          <div class="card card--map">
+            <canvas id="branch-map" role="img" aria-label="Schematic map of branches"></canvas>
+            <div id="map-tooltip" class="tooltip" hidden></div>
+            <div id="map-legend" class="legend"></div>
+          </div>
+          <div class="card" id="buildings-summary"></div>
+        </div>
+      </section>
+
+      <footer class="site-footer" data-i18n="footer_sources"></footer>
+    </div>
+  </div>
+</div>
+
+<aside id="panel" class="panel" aria-hidden="true">
+  <button class="panel__close" type="button" aria-label="Close">×</button>
+  <div class="panel__body"></div>
+</aside>
+
+<script type="module" src="js/operations.js"></script>
+</body>
+</html>
