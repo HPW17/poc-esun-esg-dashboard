@@ -17,6 +17,7 @@ const MONTHS = {
 
 let kwhChart = null;
 let panelChart = null;
+let scenarioList = [];
 
 const fmt = (n) => Math.round(n).toLocaleString(state.lang === "zh-TW" ? "zh-TW" : "en-US");
 const factor = () => state.data.config.grid_emission_factor.value;
@@ -111,6 +112,7 @@ function render() {
   renderTable(list);
   renderKwhChart(list);
   renderRenewable(list);
+  renderScenario(list);
   renderBuildings(list);
   updateBranchMap(list);
 }
@@ -219,6 +221,38 @@ function renderRenewable(list) {
   requestAnimationFrame(() => {
     document.getElementById("renew-bar").style.width = `${Math.min(100, r.value_pct)}%`;
   });
+}
+
+function renderScenario(list) {
+  const slider = document.getElementById("scenario-slider");
+  scenarioList = list;
+
+  const update = () => {
+    const s = Number(slider.value);
+    const kwh = scenarioList.reduce((sum, b) => sum + annualKwh(b), 0);
+    const tonnesAtS = (kwh * factor() * (1 - s / 100)) / 1000;
+    const tonnesAtZero = (kwh * factor()) / 1000;
+    const reduction = tonnesAtZero ? Math.round((1 - tonnesAtS / tonnesAtZero) * 100) : 0;
+
+    document.getElementById("scenario-label").textContent = loc({
+      "zh-TW": `再生能源占比：${s}%`,
+      en: `Renewable share: ${s}%`,
+    });
+    document.getElementById("scenario-result").textContent = loc({
+      "zh-TW": `估計排放約 ${fmt(tonnesAtS)} 公噸，相較於 0% 情境減少 ${reduction}%`,
+      en: `Estimated emissions of about ${fmt(tonnesAtS)} t, ${reduction}% below the 0% scenario`,
+    });
+    document.getElementById("scenario-note").textContent = loc({
+      "zh-TW": "依篩選範圍內分行的用電量與示意電網排放係數估算，僅供示意。",
+      en: "Estimated from branch electricity in view and the illustrative grid factor. For illustration only.",
+    });
+  };
+
+  if (!slider.dataset.bound) {
+    slider.addEventListener("input", update);
+    slider.dataset.bound = "true";
+  }
+  update();
 }
 
 function renderBuildings(list) {
