@@ -118,11 +118,6 @@ function render() {
 function renderSummary(list) {
   const kwh = list.reduce((s, b) => s + annualKwh(b), 0);
   const avg = averageRenewableShare(list);
-  renderProgressRing(document.getElementById("renew-ring"), {
-    value: r.value_pct,
-    target,
-    label: loc({ "zh-TW": "國內再生能源占比環形圖", en: "Domestic renewable share ring" }),
-  });
   const tonnes = list.reduce((s, b) => s + branchEmissionsKg(b, factor()), 0) / 1000;
 
   document.getElementById("emissions-summary").innerHTML = [
@@ -201,6 +196,12 @@ function renderRenewable(list) {
   const { renewable_share_domestic: r } = state.data.published;
   const target = state.data.config.targets.renewable_domestic_2030_pct;
   const avg = averageRenewableShare(list);
+
+  renderProgressRing(document.getElementById("renew-ring"), {
+    value: r.value_pct,
+    target,
+    label: loc({ "zh-TW": "國內再生能源占比環形圖", en: "Domestic renewable share ring" }),
+  });
 
   document.getElementById("renew-title").textContent = loc({
     "zh-TW": `國內據點再生能源占比（${r.year} 年，已公開）`,
