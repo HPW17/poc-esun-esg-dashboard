@@ -3,87 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>E.SUN ESG Performance Dashboard</title>
-  <style>
-    :root {
-      --primary: #0B8F7A;
-      --primary-text: #087565;
-      --primary-soft: #E2F3EF;
-      --accent: #8E7328;
-      --ink: #13293D;
-      --ink-muted: #5A6670;
-      --bg: #F8F7F2;
-      --surface: #FFFFFF;
-      --border: #E3E6E1;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Noto Sans TC", "Inter", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.6;
-      display: flex;
-      min-height: 100vh;
-    }
-    nav {
-      width: 220px;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 32px 20px;
-    }
-    nav .brand { font-weight: 700; color: var(--primary-text); margin-bottom: 32px; }
-    nav a {
-      display: block;
-      padding: 10px 12px;
-      border-radius: 8px;
-      color: var(--ink);
-      text-decoration: none;
-      margin-bottom: 4px;
-    }
-    nav a:hover, nav a:focus { background: var(--primary-soft); }
-    nav .later { color: var(--ink-muted); padding: 10px 12px; }
-    main { flex: 1; padding: 48px 56px; max-width: 1200px; }
-    h1 { font-size: 32px; margin: 0 0 12px; }
-    .lead { font-size: 18px; color: var(--ink-muted); max-width: 640px; }
-    .badge {
-      display: inline-block;
-      margin-top: 24px;
-      padding: 4px 10px;
-      border: 1px dashed var(--accent);
-      color: var(--accent);
-      border-radius: 6px;
-      font-size: 13px;
-    }
-    footer { margin-top: 48px; font-size: 13px; color: var(--ink-muted); }
-    @media (max-width: 768px) {
-      body { flex-direction: column; }
-      nav { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
-      main { padding: 24px; }
-    }
-  </style>
+  <title>玉山 ESG 永續績效儀表板</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
-  <nav aria-label="Main navigation">
-    <div class="brand">ESG Dashboard</div>
-    <a href="index.html" aria-current="page">Overview</a>
-    <a href="operations.html">Operations</a>
-    <a href="roadmap.html">Roadmap &amp; Targets</a>
-    <div class="later">Scope 3 · Later</div>
-  </nav>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">E.SUN ESG</div>
+    <nav aria-label="Main navigation">
+      <a href="index.html" aria-current="page" data-i18n="nav_overview">總覽</a>
+      <a href="operations.html" data-i18n="nav_operations">營運據點</a>
+      <a href="roadmap.html" data-i18n="nav_roadmap">路線圖與目標</a>
+    </nav>
+    <div class="later" data-i18n="nav_scope3_later">範疇三・暫緩</div>
+  </aside>
 
-  <main>
-    <h1>E.SUN ESG Performance Dashboard</h1>
-    <p class="lead">
-      A prototype that brings together E.SUN's published carbon, renewable energy,
-      green building and net-zero progress in one view. Under construction.
-    </p>
-    <span class="badge">Illustrative data</span>
+  <div class="main">
+    <div class="content">
+      <div class="topbar">
+        <span></span>
+        <span class="topbar__right">
+          <span id="last-updated"></span>
+          <button id="lang-toggle" type="button">EN</button>
+        </span>
+      </div>
 
-    <footer>
-      Figures are based on E.SUN's published disclosures. Branch-level data is illustrative.
-      Last updated: 2026-12-16
-    </footer>
-  </main>
+      <header class="page-header">
+        <h1 id="headline"></h1>
+        <p class="lead" id="lead"></p>
+      </header>
+
+      <section class="grid grid--kpi" id="kpis" aria-label="Key indicators"></section>
+
+      <section class="card" style="margin-top:24px">
+        <div class="card__title" id="trend-title"></div>
+        <p class="card__takeaway" id="trend-takeaway"></p>
+        <div class="chart-box"><canvas id="trend" role="img" aria-label="Scope 1+2 reduction trend and path to 2030"></canvas></div>
+        <p class="card__footnote" id="trend-footnote"></p>
+      </section>
+
+      <footer class="site-footer" data-i18n="footer_sources"></footer>
+    </div>
+  </div>
+</div>
+
+<aside id="panel" class="panel" aria-hidden="true">
+  <button class="panel__close" type="button" aria-label="Close">×</button>
+  <div class="panel__body"></div>
+</aside>
+
+<script type="module" src="js/overview.js"></script>
 </body>
 </html>
