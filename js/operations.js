@@ -7,6 +7,7 @@ import {
   countByStatus,
 } from "./calculations.js";
 import { mountBranchMap, updateBranchMap, refreshBranchMap, BRANCH_COLORS } from "./branch-map.js";
+import { renderProgressRing } from "./progress-ring.js";
 
 const filters = { region: "all", status: "all", query: "" };
 const MONTHS = {
@@ -98,8 +99,8 @@ function render() {
   const counts = countByStatus(list);
 
   document.getElementById("headline").textContent = loc({
-    "zh-TW": `符合條件的 ${list.length} 間分行中，${counts.Certified ?? 0} 間已取得綠建築（示意）`,
-    en: `${counts.Certified ?? 0} of ${list.length} branches in view are certified (illustrative)`,
+    "zh-TW": `符合條件的 ${list.length} 間分行中，${counts.Certified ?? 0} 間已取得綠建築`,
+    en: `${counts.Certified ?? 0} of ${list.length} branches in view are certified`,
   });
   document.getElementById("lead").textContent = loc({
     "zh-TW": "分行層級數據為示意；只有銀行整體的 2024 年數據為公開資料。",
@@ -117,12 +118,17 @@ function render() {
 function renderSummary(list) {
   const kwh = list.reduce((s, b) => s + annualKwh(b), 0);
   const avg = averageRenewableShare(list);
+  renderProgressRing(document.getElementById("renew-ring"), {
+    value: r.value_pct,
+    target,
+    label: loc({ "zh-TW": "國內再生能源占比環形圖", en: "Domestic renewable share ring" }),
+  });
   const tonnes = list.reduce((s, b) => s + branchEmissionsKg(b, factor()), 0) / 1000;
 
   document.getElementById("emissions-summary").innerHTML = [
-    summaryCard({ "zh-TW": "年度用電量（示意）", en: "Annual electricity (illustrative)" }, `${fmt(kwh)} kWh`),
-    summaryCard({ "zh-TW": "平均再生能源占比（示意）", en: "Average renewable share (illustrative)" }, avg == null ? "—" : `${avg}%`),
-    summaryCard({ "zh-TW": "估計排放量（示意，公噸）", en: "Estimated emissions (illustrative, t)" }, fmt(tonnes)),
+    summaryCard({ "zh-TW": "年度用電量", en: "Annual Electricity Usage" }, `${fmt(kwh)} kWh`),
+    summaryCard({ "zh-TW": "平均再生能源占比", en: "Average Renewable Energy Share" }, avg == null ? "—" : `${avg}%`),
+    summaryCard({ "zh-TW": "估計排放量（公噸）", en: "Estimated Emissions (tons)" }, fmt(tonnes)),
   ].join("");
 }
 
@@ -163,7 +169,7 @@ function renderTable(list) {
 function renderKwhChart(list) {
   kwhChart?.destroy();
   document.getElementById("kwh-title").textContent = loc({
-    "zh-TW": "篩選範圍內的月度用電量（示意）",
+    "zh-TW": "篩選範圍內的月度用電量",
     en: "Monthly electricity in view (illustrative)",
   });
   kwhChart = new Chart(document.getElementById("kwh-chart"), {
