@@ -8,7 +8,7 @@ export const BRANCH_COLORS = {
 
 // Ministry of the Interior county boundaries, distributed via taiwan-atlas (MIT).
 // Data: 內政部國土測繪中心 (Open Government Data License v1.0).
-const MAP_URL = "https://cdn.jsdelivr.net/npm/taiwan-atlas/counties-10t.json";
+const MAP_URL = "data/taiwan-counties.json";
 
 // Geographic view window (degrees). Includes Penghu, excludes Kinmen and Matsu.
 const MIN_LNG = 119.3;
