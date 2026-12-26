@@ -1,0 +1,30 @@
+{
+  "_note": "Published figures only. Each value cites its source. Do not edit without re-checking the source.",
+  "scope12": {
+    "base_year": 2020,
+    "base_tonnes": 24698,
+    "reduction_pct_vs_base": {
+      "2023": 18.5,
+      "2024": 48.6
+    },
+    "sources": [
+      "E.SUN 2023 figures, reported by Central News Agency (CNA), Nov 2024",
+      "E.SUN 2024 figures, reported by Wantrich / Chinatimes, Sep 2025"
+    ]
+  },
+  "renewable_share_domestic": {
+    "year": 2024,
+    "value_pct": 62.1,
+    "source": "E.SUN 2024 figure, reported by Wantrich / Chinatimes, Sep 2025"
+  },
+  "green_building_compliance": {
+    "as_of": "2025-10",
+    "value_pct": 77,
+    "scope": "Owned standalone buildings",
+    "source": "E.SUN ESG event, reported by uanalyze, Oct 2025"
+  },
+  "certified_green_branches": {
+    "count": 28,
+    "source": "E.SUN 2025 award reporting, Wantrich / Chinatimes, Sep 2025"
+  }
+}
