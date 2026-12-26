@@ -1,0 +1,19 @@
+{
+  "_note": "Targets are published. grid_emission_factor is a MOCK placeholder, not an official value.",
+  "targets": {
+    "scope12_reduction_2030_pct": 42,
+    "scope12_reduction_2030_basis": "SBT near-term target vs. 2020 base",
+    "renewable_domestic_2030_pct": 100,
+    "renewable_overseas_2040_pct": 100,
+    "green_buildings_2027_pct": 100,
+    "net_zero_year": 2050
+  },
+  "grid_emission_factor": {
+    "value": 0.5,
+    "unit": "kgCO2e/kWh",
+    "mock_only": true
+  },
+  "status_thresholds": {
+    "on_track_gap_pts": 10
+  }
+}
