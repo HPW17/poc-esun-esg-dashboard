@@ -13,7 +13,7 @@
     .ring-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
+      gap: 12px;
       margin-top: 16px;
     }
     .ring-cell {
@@ -21,6 +21,15 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
+      padding: 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .ring-cell:hover,
+    .ring-cell:focus-visible {
+      background: var(--primary-soft);
+      outline: none;
     }
     .ring-cell svg { display: block; }
     .ring-label {
@@ -30,6 +39,11 @@
       line-height: 1.3;
       min-height: 2.6em;
     }
+    .ring-hint {
+      margin: 10px 0 0;
+      font-size: var(--fs-small);
+      color: var(--ink-muted);
+    }
     .ai-box {
       margin-top: 16px;
       padding: 16px 18px;
@@ -37,10 +51,7 @@
       background: var(--accent-soft);
       border-radius: 8px;
     }
-    .ai-box p {
-      margin: 0 0 10px;
-      color: var(--ink);
-    }
+    .ai-box p { margin: 0 0 10px; color: var(--ink); }
     .ai-box p:last-child { margin-bottom: 0; }
     .ai-tag {
       display: inline-block;
@@ -49,6 +60,74 @@
       color: var(--accent-text);
       font-weight: 600;
     }
+    .btn {
+      border-radius: 999px;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: var(--fs-small);
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .export-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .export-status {
+      font-size: var(--fs-small);
+      color: var(--ink-muted);
+    }
+    .detail {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: min(380px, 100%);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -8px 0 24px rgba(0, 0, 0, 0.15);
+      padding: 24px;
+      overflow-y: auto;
+      z-index: 50;
+    }
+    .detail[hidden] { display: none; }
+    .detail__close { float: right; }
+    .detail h2 { margin: 0 0 8px; color: var(--ink); }
+    .detail dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px 16px;
+      margin: 20px 0;
+    }
+    .detail dt { color: var(--ink-muted); font-size: var(--fs-small); }
+    .detail dd { margin: 0; color: var(--ink); }
+    .register {
+      margin-top: 24px;
+    }
+    .register summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .register table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: var(--fs-small);
+    }
+    .register th,
+    .register td {
+      text-align: left;
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--ink);
+    }
+    .register th { color: var(--ink-muted); font-weight: 600; }
     @media (max-width: 900px) {
       .ring-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
@@ -83,6 +162,10 @@
       <header class="page-header">
         <h1 data-zh="範疇三：投融資與供應鏈排放" data-en="Scope 3: Financed and Supply-Chain Emissions">範疇三：投融資與供應鏈排放</h1>
         <p class="lead" data-zh="銀行的大部分碳排來自範疇三。這一頁說明規模、來源與目前的因應方式。" data-en="Most of a bank's emissions come from Scope 3. This page explains the scale, the sources and the current response.">銀行的大部分碳排來自範疇三。這一頁說明規模、來源與目前的因應方式。</p>
+        <div class="export-row">
+          <button id="copy-summary" class="btn" type="button" data-zh="複製報告摘要" data-en="Copy report summary">複製報告摘要</button>
+          <span id="export-status" class="export-status" aria-live="polite"></span>
+        </div>
       </header>
 
       <div class="grid grid--two">
@@ -120,6 +203,7 @@
           <div class="card__title" data-zh="低碳轉型計畫（示意）" data-en="Low-carbon transition plan (illustrative)">低碳轉型計畫（示意）</div>
           <p class="card__takeaway" data-zh="將投融資分為 12 大類別，其中 8 類屬高碳排產業，用來評估企業減碳成熟度。各類別的進度為示意數字。" data-en="Financing is split into 12 categories, 8 of them high-carbon, to assess each company's decarbonisation maturity. Progress figures per category are illustrative.">將投融資分為 12 大類別，其中 8 類屬高碳排產業，用來評估企業減碳成熟度。各類別的進度為示意數字。</p>
           <div class="ring-grid" id="ring-grid"></div>
+          <p class="ring-hint" data-zh="點選任一圓環查看該類別的細節。" data-en="Click any ring to see that category's details.">點選任一圓環查看該類別的細節。</p>
           <p class="card__footnote" data-zh="進度 = 該類別中已納入低碳轉型計畫的部位占比（示意）。低於 35% 以橘色標示。來源：優分析，2025 年 10 月 14 日報導（12 類別架構）。" data-en="Progress = share of the category's exposure covered by a transition plan (illustrative). Below 35% is shown in orange. Source: uAnalyze, 14 Oct 2025 (12-category framework).">進度 = 該類別中已納入低碳轉型計畫的部位占比（示意）。低於 35% 以橘色標示。來源：優分析，2025 年 10 月 14 日報導（12 類別架構）。</p>
         </article>
 
@@ -134,6 +218,58 @@
         </article>
       </div>
 
+      <details class="card register" style="margin-top:24px">
+        <summary data-zh="資料來源一覽" data-en="Source register">資料來源一覽</summary>
+        <table>
+          <thead>
+            <tr>
+              <th data-zh="來源" data-en="Source">來源</th>
+              <th data-zh="日期" data-en="Date">日期</th>
+              <th data-zh="類型" data-en="Type">類型</th>
+              <th data-zh="用於本頁" data-en="Used for">用於本頁</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-zh="中央社報導（玉山金永續長說明）" data-en="Central News Agency (E.SUN sustainability officer)">中央社報導（玉山金永續長說明）</td>
+              <td>2024-11-17</td>
+              <td data-zh="已公開" data-en="Published">已公開</td>
+              <td data-zh="範疇三占比 98%+、範疇一＋二與全部排放量" data-en="Scope 3 share 98%+, Scope 1+2 and total emissions">範疇三占比 98%+、範疇一＋二與全部排放量</td>
+            </tr>
+            <tr>
+              <td data-zh="優分析報導（12 類別架構）" data-en="uAnalyze report (12-category framework)">優分析報導（12 類別架構）</td>
+              <td>2025-10-14</td>
+              <td data-zh="已公開" data-en="Published">已公開</td>
+              <td data-zh="12 大類別與高碳排類別數量" data-en="12 categories and count of high-carbon categories">12 大類別與高碳排類別數量</td>
+            </tr>
+            <tr>
+              <td data-zh="玉山金控董事長公開說明" data-en="E.SUN Financial chairman public remarks">玉山金控董事長公開說明</td>
+              <td>2025-10</td>
+              <td data-zh="已公開" data-en="Published">已公開</td>
+              <td data-zh="策略方向" data-en="Strategic approach">策略方向</td>
+            </tr>
+            <tr>
+              <td data-zh="投融資與供應鏈拆分" data-en="Financed and supply-chain split">投融資與供應鏈拆分</td>
+              <td>—</td>
+              <td data-zh="示意" data-en="Illustrative">示意</td>
+              <td data-zh="85% / 10% / 5% 長條圖" data-en="85% / 10% / 5% bars">85% / 10% / 5% 長條圖</td>
+            </tr>
+            <tr>
+              <td data-zh="12 類別進度、暴險金額、排放量、PCAF 分數與負責單位" data-en="Category progress, exposure, emissions, PCAF scores and owners">12 類別進度、暴險金額、排放量、PCAF 分數與負責單位</td>
+              <td>—</td>
+              <td data-zh="示意" data-en="Illustrative">示意</td>
+              <td data-zh="圓環、細節面板、複製摘要" data-en="Rings, detail panel, copied summary">圓環、細節面板、複製摘要</td>
+            </tr>
+            <tr>
+              <td data-zh="AI 策略建議" data-en="AI strategy suggestion">AI 策略建議</td>
+              <td>—</td>
+              <td data-zh="示意" data-en="Illustrative">示意</td>
+              <td data-zh="依上方類別進度以規則產生" data-en="Rule-based from the category scores above">依上方類別進度以規則產生</td>
+            </tr>
+          </tbody>
+        </table>
+      </details>
+
       <footer class="site-footer">
         <p data-zh="範疇三的正式目標與數據尚未公開。本頁數字除非標明來源，否則均為示意。" data-en="Formal Scope 3 targets and data have not been published. Figures on this page are illustrative unless a source is given.">範疇三的正式目標與數據尚未公開。本頁數字除非標明來源，否則均為示意。</p>
       </footer>
@@ -141,35 +277,73 @@
   </div>
 </div>
 
+<aside class="detail" id="detail" hidden role="dialog" aria-labelledby="detail-title">
+  <button class="btn detail__close" id="detail-close" type="button" data-zh="關閉" data-en="Close">關閉</button>
+  <div id="detail-body"></div>
+</aside>
+
 <script>
   (function () {
     var KEY = "esg-lang";
     var lang = "zh-TW";
     try { lang = localStorage.getItem(KEY) || "zh-TW"; } catch (e) {}
 
-    // Illustrative data: score = share of exposure covered by a transition plan (示意)
+    var OWN = {
+      corp: { zh: "企業金融部", en: "Corporate Banking" },
+      tech: { zh: "科技金融部", en: "Technology Banking" },
+      sus:  { zh: "永續金融部", en: "Sustainable Finance" },
+      risk: { zh: "風險管理部", en: "Risk Management" }
+    };
+
+    // All figures are illustrative (示意).
+    // score = share of exposure covered by a transition plan; exp = exposure in NT$ 億; em = financed tCO2e; pcaf = data quality 1–5
     var CATS = [
-      { zh: "電子資訊", en: "Electronics & IT", score: 72, high: false },
-      { zh: "機械與金屬加工", en: "Machinery & metal processing", score: 48, high: true },
-      { zh: "鋼鐵與水泥", en: "Steel & cement", score: 31, high: true },
-      { zh: "石化與化工", en: "Petrochemicals & chemicals", score: 27, high: true },
-      { zh: "能源與電力", en: "Energy & power", score: 64, high: true },
-      { zh: "營建與不動產", en: "Construction & real estate", score: 39, high: true },
-      { zh: "交通運輸", en: "Transport & logistics", score: 35, high: true },
-      { zh: "農業與食品", en: "Agriculture & food", score: 22, high: true },
-      { zh: "批發零售與電商", en: "Wholesale, retail & e-commerce", score: 58, high: false },
-      { zh: "醫療與生技", en: "Healthcare & biotech", score: 66, high: false },
-      { zh: "金融與保險", en: "Finance & insurance", score: 61, high: false },
-      { zh: "紡織與成衣", en: "Textiles & apparel", score: 29, high: true }
+      { zh: "電子資訊", en: "Electronics & IT", score: 72, high: false, exp: 180, em: 420000, pcaf: 3, owner: "tech",
+        next: { zh: "與 3 家 IC 設計客戶確認範疇一＋二數據", en: "Confirm Scope 1+2 data with 3 IC design clients" } },
+      { zh: "機械與金屬加工", en: "Machinery & metal processing", score: 48, high: true, exp: 95, em: 610000, pcaf: 2, owner: "corp",
+        next: { zh: "收集供應商用電數據，提升資料品質", en: "Collect supplier electricity data to improve quality" } },
+      { zh: "鋼鐵與水泥", en: "Steel & cement", score: 31, high: true, exp: 70, em: 1250000, pcaf: 2, owner: "corp",
+        next: { zh: "要求客戶提交減碳路徑，優先審查逾期計畫", en: "Ask clients for decarbonisation pathways; review overdue plans first" } },
+      { zh: "石化與化工", en: "Petrochemicals & chemicals", score: 27, high: true, exp: 85, em: 1480000, pcaf: 2, owner: "corp",
+        next: { zh: "安排顧問會議，評估製程電氣化選項", en: "Schedule advisory session on process electrification options" } },
+      { zh: "能源與電力", en: "Energy & power", score: 64, high: true, exp: 120, em: 980000, pcaf: 3, owner: "sus",
+        next: { zh: "篩選再生能源專案，評估綠色融資", en: "Screen renewable projects and assess green financing" } },
+      { zh: "營建與不動產", en: "Construction & real estate", score: 39, high: true, exp: 150, em: 560000, pcaf: 2, owner: "corp",
+        next: { zh: "將綠建築認證要求納入授信條件", en: "Add green-building certification to credit conditions" } },
+      { zh: "交通運輸", en: "Transport & logistics", score: 35, high: true, exp: 60, em: 720000, pcaf: 3, owner: "corp",
+        next: { zh: "蒐集航運公司燃油使用數據", en: "Gather fuel-use data from shipping clients" } },
+      { zh: "農業與食品", en: "Agriculture & food", score: 22, high: true, exp: 25, em: 150000, pcaf: 1, owner: "corp",
+        next: { zh: "建立數據蒐集流程，從大型客戶開始", en: "Set up a data collection process, starting with large clients" } },
+      { zh: "批發零售與電商", en: "Wholesale, retail & e-commerce", score: 58, high: false, exp: 110, em: 290000, pcaf: 3, owner: "sus",
+        next: { zh: "推動永續連結貸款試點", en: "Pilot sustainability-linked loans" } },
+      { zh: "醫療與生技", en: "Healthcare & biotech", score: 66, high: false, exp: 40, em: 60000, pcaf: 4, owner: "tech",
+        next: { zh: "維持現有數據，更新年度報告", en: "Maintain current data and update the annual report" } },
+      { zh: "金融與保險", en: "Finance & insurance", score: 61, high: false, exp: 200, em: 180000, pcaf: 4, owner: "risk",
+        next: { zh: "確認內部營運數據與範疇一＋二一致", en: "Confirm internal operating data matches Scope 1+2" } },
+      { zh: "紡織與成衣", en: "Textiles & apparel", score: 29, high: true, exp: 35, em: 340000, pcaf: 1, owner: "corp",
+        next: { zh: "與出口客戶確認減碳目標", en: "Confirm decarbonisation targets with export clients" } }
     ];
+
+    var openIdx = null;
 
     function name(c) { return lang === "zh-TW" ? c.zh : c.en; }
 
-    function ringHTML(c) {
+    function statusOf(score) {
+      if (score >= 60) return { zh: "已核准計畫", en: "Plan approved" };
+      if (score >= 35) return { zh: "規劃中", en: "In progress" };
+      return { zh: "尚未訂定", en: "No plan yet" };
+    }
+
+    function statusText(score) {
+      var s = statusOf(score);
+      return lang === "zh-TW" ? s.zh : s.en;
+    }
+
+    function ringHTML(c, i) {
       var r = 34, C = 2 * Math.PI * r, off = C * (1 - c.score / 100);
       var color = c.score < 35 ? "var(--warn)" : "var(--primary)";
-      return '<div class="ring-cell">' +
-        '<svg viewBox="0 0 88 88" width="88" height="88" role="img" aria-label="' + name(c) + ' ' + c.score + '%">' +
+      return '<div class="ring-cell" role="button" tabindex="0" data-idx="' + i + '" aria-label="' + name(c) + ' ' + c.score + '%">' +
+        '<svg viewBox="0 0 88 88" width="88" height="88" aria-hidden="true">' +
           '<circle cx="44" cy="44" r="' + r + '" fill="none" style="stroke:var(--border)" stroke-width="8"/>' +
           '<circle cx="44" cy="44" r="' + r + '" fill="none" style="stroke:' + color + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '" transform="rotate(-90 44 44)"/>' +
           '<text x="44" y="50" text-anchor="middle" font-size="17" font-weight="600" style="fill:var(--ink)">' + c.score + '%</text>' +
@@ -182,22 +356,142 @@
       document.getElementById("ring-grid").innerHTML = CATS.map(ringHTML).join("");
     }
 
-    function renderSuggestion() {
+    function suggestionItems() {
       var sorted = CATS.slice().sort(function (a, b) { return a.score - b.score; });
       var low = sorted.slice(0, 3);
       var top = sorted[sorted.length - 1];
       var lowCount = CATS.filter(function (c) { return c.score < 35; }).length;
-      var zh = lang === "zh-TW";
-      var lowNames = low.map(name).join("、");
-      var html = zh
-        ? '<p>1. 優先協助 <strong>' + lowNames + '</strong> 制定減碳路徑，設定階段性目標，並提供顧問資源。</p>' +
-          '<p>2. <strong>' + name(top) + '</strong> 進度較佳，可延續綠色貸款或永續連結貸款，作為同業示範案例。</p>' +
-          '<p>3. 目前共 ' + lowCount + ' 個類別低於 35%，建議下一年度列為重點追蹤，並每季檢視一次。</p>'
-        : '<p>1. Prioritise <strong>' + lowNames + '</strong> for transition-plan design, with staged targets and advisory support.</p>' +
-          '<p>2. <strong>' + name(top) + '</strong> is further ahead; extend green or sustainability-linked loans and use it as a peer case study.</p>' +
-          '<p>3. ' + lowCount + ' categories are below 35%. Track them as priorities next year, reviewed quarterly.</p>';
-      document.getElementById("ai-suggestion").innerHTML = html;
+      var lowNames = low.map(name).join(lang === "zh-TW" ? "、" : ", ");
+      if (lang === "zh-TW") {
+        return [
+          "1. 優先協助 " + lowNames + " 制定減碳路徑，設定階段性目標，並提供顧問資源。",
+          "2. " + name(top) + " 進度較佳，可延續綠色貸款或永續連結貸款，作為同業示範案例。",
+          "3. 目前共 " + lowCount + " 個類別低於 35%，建議下一年度列為重點追蹤，並每季檢視一次。"
+        ];
+      }
+      return [
+        "1. Prioritise " + lowNames + " for transition-plan design, with staged targets and advisory support.",
+        "2. " + name(top) + " is further ahead; extend green or sustainability-linked loans and use it as a peer case study.",
+        "3. " + lowCount + " categories are below 35%. Track them as priorities next year, reviewed quarterly."
+      ];
     }
+
+    function renderSuggestion() {
+      document.getElementById("ai-suggestion").innerHTML = suggestionItems()
+        .map(function (s) { return "<p>" + s + "</p>"; }).join("");
+    }
+
+    function renderDetail(i) {
+      var c = CATS[i];
+      var zh = lang === "zh-TW";
+      var o = OWN[c.owner];
+      document.getElementById("detail-body").innerHTML =
+        '<h2 id="detail-title">' + name(c) + '</h2>' +
+        '<p class="ai-tag">' + c.score + '% · ' + statusText(c.score) + '</p>' +
+        '<dl>' +
+          '<dt>' + (zh ? "暴險金額（示意）" : "Exposure (illustrative)") + '</dt>' +
+          '<dd>NT$ ' + c.exp + (zh ? " 億" : " hundred million") + '</dd>' +
+          '<dt>' + (zh ? "融資排放（示意）" : "Financed emissions (illustrative)") + '</dt>' +
+          '<dd>' + c.em.toLocaleString("en-US") + ' tCO₂e</dd>' +
+          '<dt>' + (zh ? "資料品質（PCAF）" : "Data quality (PCAF)") + '</dt>' +
+          '<dd>' + c.pcaf + ' / 5</dd>' +
+          '<dt>' + (zh ? "負責單位" : "Owner") + '</dt>' +
+          '<dd>' + (zh ? o.zh : o.en) + '</dd>' +
+        '</dl>' +
+        '<p><strong>' + (zh ? "下一步行動" : "Next action") + '</strong></p>' +
+        '<p>' + (zh ? c.next.zh : c.next.en) + '</p>' +
+        '<p class="card__footnote">' + (zh
+          ? "以上數字皆為示意。PCAF 為金融業融資排放的資料品質量表（1 最低，5 最高）。"
+          : "All figures are illustrative. PCAF is the financed-emissions data quality scale (1 lowest, 5 highest).") + '</p>';
+    }
+
+    function openDetail(i) {
+      openIdx = i;
+      renderDetail(i);
+      document.getElementById("detail").hidden = false;
+      document.getElementById("detail-close").focus();
+    }
+
+    function closeDetail() {
+      openIdx = null;
+      document.getElementById("detail").hidden = true;
+    }
+
+    function summaryText() {
+      var zh = lang === "zh-TW";
+      var lines = [];
+      lines.push(zh
+        ? "範疇三：投融資與供應鏈排放（除標明示意者外，皆為已公開數據）"
+        : "Scope 3: Financed and Supply-Chain Emissions (published unless marked illustrative)");
+      lines.push(zh
+        ? "2023 年範疇三占比 98% 以上（來源：中央社，2024 年 11 月 17 日）。"
+        : "Scope 3 was over 98% of 2023 emissions (source: Central News Agency, 17 Nov 2024).");
+      lines.push(zh
+        ? "範疇一＋二約 20,120 公噸，全部排放約 5,428,000 公噸。"
+        : "Scope 1+2 about 20,120 t; total emissions about 5,428,000 t.");
+      lines.push("");
+      lines.push(zh ? "12 類別低碳轉型進度（示意）：" : "12-category transition progress (illustrative):");
+      CATS.forEach(function (c) {
+        lines.push("- " + name(c) + ": " + c.score + "% (" + statusText(c.score) + ")");
+      });
+      lines.push("");
+      lines.push(zh ? "AI 策略建議（示意）：" : "AI strategy suggestion (illustrative):");
+      suggestionItems().forEach(function (s) { lines.push("- " + s); });
+      return lines.join("\n");
+    }
+
+    function flash(msg) {
+      var el = document.getElementById("export-status");
+      el.textContent = msg;
+      clearTimeout(flash.t);
+      flash.t = setTimeout(function () { el.textContent = ""; }, 2500);
+    }
+
+    function copySummary() {
+      var zh = lang === "zh-TW";
+      var text = summaryText();
+      var ok = zh ? "已複製，可直接貼到 Word" : "Copied, ready to paste into Word";
+      var fail = zh ? "複製失敗，請手動選取文字" : "Copy failed; please select the text manually";
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var done = false;
+        try { done = document.execCommand("copy"); } catch (e) {}
+        ta.remove();
+        flash(done ? ok : fail);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { flash(ok); }, fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    document.getElementById("ring-grid").addEventListener("click", function (e) {
+      var cell = e.target.closest(".ring-cell");
+      if (cell) openDetail(Number(cell.dataset.idx));
+    });
+
+    document.getElementById("ring-grid").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var cell = e.target.closest(".ring-cell");
+      if (!cell) return;
+      e.preventDefault();
+      openDetail(Number(cell.dataset.idx));
+    });
+
+    document.getElementById("detail-close").addEventListener("click", closeDetail);
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && openIdx !== null) closeDetail();
+    });
+
+    document.getElementById("copy-summary").addEventListener("click", copySummary);
 
     function apply() {
       var zh = lang === "zh-TW";
@@ -209,6 +503,7 @@
       document.getElementById("lang-toggle").textContent = zh ? "EN" : "中文";
       renderRings();
       renderSuggestion();
+      if (openIdx !== null) renderDetail(openIdx);
     }
 
     document.getElementById("lang-toggle").addEventListener("click", function () {
