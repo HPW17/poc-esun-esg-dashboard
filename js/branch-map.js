@@ -1,9 +1,10 @@
-import { loc, BRANCH_STATUS } from "./common.js";
+import { loc, BRANCH_STATUS, cssVar } from "./common.js";
 
+// Colours read from theme variables, so they follow light and dark mode.
 export const BRANCH_COLORS = {
-  Certified: "#0B8F7A",
-  "In progress": "#8E7328",
-  "Not started": "#9AA3AD",
+  get Certified() { return cssVar("--primary"); },
+  get "In progress"() { return cssVar("--accent"); },
+  get "Not started"() { return cssVar("--target"); },
 };
 
 // Ministry of the Interior county boundaries, stored locally (see data/LICENSE-taiwan-atlas.txt).
@@ -54,6 +55,7 @@ export function mountBranchMap(el, tip, selectHandler) {
   window.addEventListener("mousemove", onMove);
   window.addEventListener("mouseup", onUp);
   window.addEventListener("resize", refreshBranchMap);
+  window.addEventListener("themechange", () => draw());
 
   loadMap();
 }
@@ -270,28 +272,33 @@ function draw() {
   if (!ctx || !canvas.clientWidth) return;
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
+  const primary = cssVar("--primary");
   ctx.clearRect(0, 0, w, h);
 
   if (features) {
-    ctx.fillStyle = "rgba(11,143,122,0.08)";
-    ctx.strokeStyle = "rgba(11,143,122,0.45)";
     ctx.lineWidth = 1;
     for (const f of features) {
       tracePolygon(f.geometry);
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = primary;
       ctx.fill("evenodd");
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = primary;
       ctx.stroke();
     }
+    ctx.globalAlpha = 1;
   }
 
+  const surface = cssVar("--surface");
   for (const p of points) {
     const s = toScreen(p);
     const isHover = hover && hover.branch.branch_id === p.branch.branch_id;
     ctx.beginPath();
     ctx.arc(s.x, s.y, isHover ? 12 : 9, 0, Math.PI * 2);
-    ctx.fillStyle = BRANCH_COLORS[p.branch.status] ?? "#9AA3AD";
+    ctx.fillStyle = BRANCH_COLORS[p.branch.status] ?? cssVar("--target");
     ctx.fill();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = "#FFFFFF";
+    ctx.strokeStyle = surface;
     ctx.stroke();
   }
 }
