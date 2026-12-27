@@ -5,8 +5,13 @@ let chart = null;
 let tiles = [];
 
 init(() => {
+  applyChartTheme();
   render(true);
   window.addEventListener("langchange", () => render(false));
+  window.addEventListener("themechange", () => {
+    applyChartTheme();
+    render(false);
+  });
 
   const grid = document.getElementById("kpis");
   grid.addEventListener("click", (e) => {
@@ -23,6 +28,11 @@ init(() => {
     if (e.key === "Enter") e.target.closest("[data-kpi]")?.click();
   });
 });
+
+function applyChartTheme() {
+  Chart.defaults.color = cssVar("--ink-muted");
+  Chart.defaults.borderColor = cssVar("--border");
+}
 
 function render(firstRun) {
   const { published: p, config: c } = state.data;
