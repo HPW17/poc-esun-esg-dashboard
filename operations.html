@@ -73,11 +73,14 @@
 
       <section role="tabpanel" id="tab-renewable" aria-labelledby="t-renewable" hidden>
         <div class="card">
-          <div id="renew-ring" class="ring-box" style="display:flex;justify-content:center;margin:8px 0 16px"></div>
-          <div class="card__title" id="renew-title"></div>
-          <div class="progress big"><div class="progress__bar" id="renew-bar"></div></div>
-          <p class="card__takeaway" id="renew-text"></p>
-          <p class="card__footnote" id="renew-note"></p>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:32px">
+            <div id="renew-ring" class="ring-box" style="display:flex;justify-content:center"></div>
+            <div style="flex:1;min-width:220px">
+              <div class="card__title" id="renew-title"></div>
+              <p class="card__takeaway" id="renew-text"></p>
+              <p class="card__footnote" id="renew-note"></p>
+            </div>
+          </div>
         </div>
         <div class="card" style="margin-top:24px">
           <div class="card__title">國內 vs. 海外再生能源占比</div>
