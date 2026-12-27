@@ -1,7 +1,7 @@
 // Draws a circular progress ring as inline SVG.
 // value: current percentage (0–100); target: goal percentage; label: accessible name.
 export function renderProgressRing(container, { value, target, label }) {
-  const size = 180;
+  const size = 240;
   const stroke = 16;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
