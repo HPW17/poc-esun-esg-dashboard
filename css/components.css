@@ -220,3 +220,22 @@
     animation-duration: 0ms !important;
   }
 }
+
+/* Round header buttons (language and theme toggles) */
+#theme-toggle,
+#lang-toggle {
+  font: inherit;
+  font-size: var(--fs-small);
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+#theme-toggle:hover,
+#lang-toggle:hover {
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
