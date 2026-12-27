@@ -9,6 +9,28 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
+  <style>
+    .milestones { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+    .milestone {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 20px;
+      padding: 20px;
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--border, #E5E2D6);
+      border-radius: 12px;
+    }
+    .milestone[hidden] { display: none; }
+    .milestone__year { font-size: 30px; font-weight: 700; color: var(--primary, #0B8F7A); }
+    .milestone__title { margin: 0 0 8px; font-size: 18px; }
+    .milestone__meta { margin: 0 0 12px; }
+    .milestone__progress { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .milestone__progress .progress { flex: 1; }
+    .milestone__detail { margin: 0 0 4px; color: var(--muted, #5B6B7A); }
+    @media (max-width: 600px) {
+      .milestone { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 <div class="app">
@@ -43,11 +65,7 @@
         </label>
       </div>
 
-      <div class="card">
-        <ol class="timeline" id="timeline"></ol>
-      </div>
-
-      <div class="card" id="milestone-detail" style="margin-top:24px" hidden></div>
+      <ol class="milestones" id="timeline"></ol>
 
       <footer class="site-footer" data-i18n="footer_sources"></footer>
     </div>
