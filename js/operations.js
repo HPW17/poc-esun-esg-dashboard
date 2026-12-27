@@ -27,7 +27,22 @@ const fmt = (n) => Math.round(n).toLocaleString(state.lang === "zh-TW" ? "zh-TW"
 const factor = () => state.data.config.grid_emission_factor.value;
 const annualKwh = (b) => b.monthly_kwh.reduce((a, c) => a + c, 0);
 
+// Convert a hex colour from the theme into rgba with a given opacity.
+function withAlpha(hex, alpha) {
+  const h = hex.trim().replace("#", "");
+  const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+  const n = parseInt(full, 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+// Chart.js text and grid colours follow the current theme.
+function applyChartTheme() {
+  Chart.defaults.color = cssVar("--ink-muted");
+  Chart.defaults.borderColor = cssVar("--border");
+}
+
 init(() => {
+  applyChartTheme();
   setupTabs();
   setupFilters();
   mountBranchMap(document.getElementById("branch-map"), document.getElementById("map-tooltip"), showBranch);
@@ -35,6 +50,10 @@ init(() => {
   render();
   window.addEventListener("langchange", () => {
     fillFilterOptions();
+    render();
+  });
+  window.addEventListener("themechange", () => {
+    applyChartTheme();
     render();
   });
 });
@@ -171,6 +190,7 @@ function renderTable(list) {
 
 function renderKwhChart(list) {
   kwhChart?.destroy();
+  const primary = cssVar("--primary");
   document.getElementById("kwh-title").textContent = loc({
     "zh-TW": "篩選範圍內的月度用電量",
     en: "Monthly electricity in view (illustrative)",
@@ -183,8 +203,8 @@ function renderKwhChart(list) {
         {
           label: "kWh",
           data: monthlyKwhTotals(list),
-          borderColor: cssVar("--primary"),
-          backgroundColor: "rgba(11,143,122,0.12)",
+          borderColor: primary,
+          backgroundColor: withAlpha(primary, 0.12),
           fill: true,
           tension: 0.3,
           pointRadius: 3,
@@ -222,10 +242,6 @@ function renderRenewable(list) {
   document.getElementById("renew-note").textContent = loc({
     "zh-TW": `目前僅有 2024 年的公開數據，因此沒有趨勢圖。篩選分行的平均占比為示意：${avg ?? "—"}%。`,
     en: `Only the 2024 figure is published, so there is no trend chart. The average for branches in view is illustrative: ${avg ?? "—"}%.`,
-  });
-
-  requestAnimationFrame(() => {
-    document.getElementById("renew-bar").style.width = `${Math.min(100, r.value_pct)}%`;
   });
 }
 
