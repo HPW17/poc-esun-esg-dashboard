@@ -231,7 +231,7 @@ function renderRenewable(list) {
 
 function renderComparison() {
   const { renewable_share_domestic: r } = state.data.published;
-  const overseas = state.data.config.overseas_renewable_illustrative_pct;
+  const overseas = state.data.config.targets.overseas_renewable_illustrative_pct;
 
   document.getElementById("domestic-pct").textContent = `${r.value_pct}%`;
   document.getElementById("overseas-pct").textContent = `${overseas}%`;
