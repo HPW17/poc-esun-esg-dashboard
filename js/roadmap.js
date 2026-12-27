@@ -2,17 +2,10 @@ import { init, state, T, loc, statusTag, STATUS_TEXT } from "./common.js";
 import { milestoneStatus } from "./calculations.js";
 
 let items = [];
-let selected = null;
 
 init(() => {
   fillStatusFilter();
   document.getElementById("f-roadmap-status").addEventListener("change", render);
-  document.getElementById("timeline").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-index]");
-    if (!btn) return;
-    selected = Number(btn.dataset.index);
-    showDetail();
-  });
   render();
   window.addEventListener("langchange", () => {
     fillStatusFilter();
@@ -69,27 +62,37 @@ function buildItems() {
     {
       year: 2040,
       title: { "zh-TW": "海外據點 100% 使用再生能源", en: "100% renewable power at overseas branches" },
-      current: null,
+      current: c.targets.overseas_renewable_illustrative_pct,
+      illustrative: true,
       target: c.targets.renewable_overseas_2040_pct,
       latestYear: 2024,
       targetYear: 2040,
-      source: { "zh-TW": "玉山公開目標", en: "E.SUN published target" },
+      source: { "zh-TW": "玉山公開目標；目前數值為示意", en: "E.SUN published target; current value illustrative" },
     },
     {
       year: 2050,
       title: { "zh-TW": "達成淨零碳排", en: "Net-zero carbon emissions" },
-      current: null,
+      current: 15,
+      illustrative: true,
       target: 100,
       latestYear: 2024,
       targetYear: c.targets.net_zero_year,
-      source: { "zh-TW": "玉山公開目標", en: "E.SUN published target" },
+      source: { "zh-TW": "玉山公開目標；目前數值為示意", en: "E.SUN published target; current value illustrative" },
     },
   ];
 
   items = raw.map((m) => ({
     ...m,
     computed: m.status ?? milestoneStatus(m),
+    pct: progressOf(m),
   }));
+}
+
+// Percent complete: done = 100; otherwise current ÷ target, capped at 100.
+function progressOf(m) {
+  if (m.status === "done") return 100;
+  if (m.current != null && m.target) return Math.min(100, Math.round((m.current / m.target) * 100));
+  return null;
 }
 
 function render() {
@@ -102,43 +105,36 @@ function render() {
     en: `${onTrack} of ${items.length} milestones are done or on track`,
   });
   document.getElementById("lead").textContent = loc({
-    "zh-TW": "狀態依公開數據與目標年計算。點選節點查看來源。",
-    en: "Status is calculated from published figures and target years. Select a node to see its source.",
+    "zh-TW": "狀態與完成百分比依公開數據與目標年計算；標示「示意」的數字僅供參考。",
+    en: "Status and completion are calculated from published figures and target years. Figures marked illustrative are for reference only.",
   });
 
+  const illustrative = loc({ "zh-TW": "示意", en: "illustrative" });
+  const noData = loc({ "zh-TW": "尚無數據", en: "No data yet" });
+
   document.getElementById("timeline").innerHTML = items
-    .map(
-      (m, i) => `
-    <li class="timeline__item" ${filter === "all" || m.computed === filter ? "" : "hidden"}>
-      <button type="button" class="timeline__node" data-index="${i}"
-        data-status="${m.computed.replace("_", "-")}"
-        aria-label="${m.year}: ${loc(m.title)}"
-        aria-pressed="${selected === i}"></button>
-      <span class="timeline__year">${m.year}</span>
-    </li>`
-    )
+    .map((m) => {
+      const hidden = filter === "all" || m.computed === filter ? "" : " hidden";
+      const pctText = m.pct == null ? noData : `${m.pct}%${m.illustrative ? ` (${illustrative})` : ""}`;
+      const target = m.target != null ? `${m.target}%` : "—";
+      const current =
+        m.current == null
+          ? loc({ "zh-TW": "尚無公開數據", en: "No published figure yet" })
+          : `${m.current}%${m.illustrative ? ` (${illustrative})` : ""}`;
+      return `
+    <li class="milestone"${hidden}>
+      <div class="milestone__year">${m.year}</div>
+      <div class="milestone__body">
+        <h2 class="milestone__title">${loc(m.title)}</h2>
+        <p class="milestone__meta">${statusTag(m.computed)}</p>
+        <div class="milestone__progress">
+          <div class="progress"><div class="progress__bar" style="width:${m.pct ?? 0}%"></div></div>
+          <span>${pctText}</span>
+        </div>
+        <p class="milestone__detail"><strong>${T("target_prefix")}:</strong> ${target} · <strong>${loc({ "zh-TW": "目前數值", en: "Current value" })}:</strong> ${current}</p>
+        <p class="card__footnote">${loc({ "zh-TW": "來源：", en: "Source: " })}${loc(m.source)}</p>
+      </div>
+    </li>`;
+    })
     .join("");
-
-  showDetail();
-}
-
-function showDetail() {
-  const card = document.getElementById("milestone-detail");
-  const m = selected != null ? items[selected] : null;
-  if (!m) {
-    card.hidden = true;
-    return;
-  }
-  card.hidden = false;
-  const current =
-    m.current == null
-      ? loc({ "zh-TW": "尚無公開數據", en: "No published figure yet" })
-      : `${m.current}%`;
-  card.innerHTML = `
-    <div class="card__title">${m.year}</div>
-    <h2>${loc(m.title)}</h2>
-    <p class="detail-row">${statusTag(m.computed)}</p>
-    <p class="detail-row"><strong>${T("target_prefix")}:</strong> ${m.target != null ? `${m.target}%` : "—"}</p>
-    <p class="detail-row"><strong>${loc({ "zh-TW": "目前數值", en: "Current value" })}:</strong> ${current}</p>
-    <p class="card__footnote">${loc({ "zh-TW": "來源：", en: "Source: " })}${loc(m.source)}</p>`;
 }
