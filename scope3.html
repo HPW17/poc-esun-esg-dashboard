@@ -9,6 +9,53 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
+  <style>
+    .ring-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .ring-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .ring-cell svg { display: block; }
+    .ring-label {
+      margin-top: 6px;
+      font-size: var(--fs-small);
+      color: var(--ink);
+      line-height: 1.3;
+      min-height: 2.6em;
+    }
+    .ai-box {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 8px;
+    }
+    .ai-box p {
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+    .ai-box p:last-child { margin-bottom: 0; }
+    .ai-tag {
+      display: inline-block;
+      margin-bottom: 8px;
+      font-size: var(--fs-small);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+    @media (max-width: 900px) {
+      .ring-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .ring-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
   <script src="js/theme.js"></script>
 </head>
 <body>
@@ -70,15 +117,20 @@
 
       <div class="grid grid--two" style="margin-top:24px">
         <article class="card">
-          <div class="card__title" data-zh="低碳轉型計畫" data-en="Low-carbon transition plan">低碳轉型計畫</div>
-          <p class="card__takeaway" data-zh="將投融資分為 12 大類別，其中 8 類屬高碳排產業，用來評估企業減碳成熟度。" data-en="Financing is split into 12 categories, 8 of them high-carbon, to assess each company's decarbonisation maturity.">將投融資分為 12 大類別，其中 8 類屬高碳排產業，用來評估企業減碳成熟度。</p>
-          <p class="card__footnote" data-zh="來源：優分析，2025 年 10 月 14 日報導。" data-en="Source: uAnalyze, 14 Oct 2025.">來源：優分析，2025 年 10 月 14 日報導。</p>
+          <div class="card__title" data-zh="低碳轉型計畫（示意）" data-en="Low-carbon transition plan (illustrative)">低碳轉型計畫（示意）</div>
+          <p class="card__takeaway" data-zh="將投融資分為 12 大類別，其中 8 類屬高碳排產業，用來評估企業減碳成熟度。各類別的進度為示意數字。" data-en="Financing is split into 12 categories, 8 of them high-carbon, to assess each company's decarbonisation maturity. Progress figures per category are illustrative.">將投融資分為 12 大類別，其中 8 類屬高碳排產業，用來評估企業減碳成熟度。各類別的進度為示意數字。</p>
+          <div class="ring-grid" id="ring-grid"></div>
+          <p class="card__footnote" data-zh="進度 = 該類別中已納入低碳轉型計畫的部位占比（示意）。低於 35% 以橘色標示。來源：優分析，2025 年 10 月 14 日報導（12 類別架構）。" data-en="Progress = share of the category's exposure covered by a transition plan (illustrative). Below 35% is shown in orange. Source: uAnalyze, 14 Oct 2025 (12-category framework).">進度 = 該類別中已納入低碳轉型計畫的部位占比（示意）。低於 35% 以橘色標示。來源：優分析，2025 年 10 月 14 日報導（12 類別架構）。</p>
         </article>
 
         <article class="card">
           <div class="card__title" data-zh="策略方向" data-en="Strategic approach">策略方向</div>
           <p class="card__takeaway" data-zh="不直接排除高碳產業，而是透過金融工具與顧問資源，協助企業逐步升級。" data-en="Rather than excluding high-carbon industries, E.SUN uses financial tools and advisory resources to help companies upgrade step by step.">不直接排除高碳產業，而是透過金融工具與顧問資源，協助企業逐步升級。</p>
           <p class="card__footnote" data-zh="來源：玉山金控董事長黃男州於 2025 年 10 月的公開說明。" data-en="Source: public remarks by E.SUN Financial chairman Huang Nan-chou, Oct 2025.">來源：玉山金控董事長黃男州於 2025 年 10 月的公開說明。</p>
+          <div class="ai-box">
+            <span class="ai-tag" data-zh="AI 策略建議（示意，依上方 12 類別進度產生）" data-en="AI strategy suggestion (illustrative, generated from the 12 category scores above)">AI 策略建議（示意，依上方 12 類別進度產生）</span>
+            <div id="ai-suggestion"></div>
+          </div>
         </article>
       </div>
 
@@ -95,6 +147,58 @@
     var lang = "zh-TW";
     try { lang = localStorage.getItem(KEY) || "zh-TW"; } catch (e) {}
 
+    // Illustrative data: score = share of exposure covered by a transition plan (示意)
+    var CATS = [
+      { zh: "電子資訊", en: "Electronics & IT", score: 72, high: false },
+      { zh: "機械與金屬加工", en: "Machinery & metal processing", score: 48, high: true },
+      { zh: "鋼鐵與水泥", en: "Steel & cement", score: 31, high: true },
+      { zh: "石化與化工", en: "Petrochemicals & chemicals", score: 27, high: true },
+      { zh: "能源與電力", en: "Energy & power", score: 64, high: true },
+      { zh: "營建與不動產", en: "Construction & real estate", score: 39, high: true },
+      { zh: "交通運輸", en: "Transport & logistics", score: 35, high: true },
+      { zh: "農業與食品", en: "Agriculture & food", score: 22, high: true },
+      { zh: "批發零售與電商", en: "Wholesale, retail & e-commerce", score: 58, high: false },
+      { zh: "醫療與生技", en: "Healthcare & biotech", score: 66, high: false },
+      { zh: "金融與保險", en: "Finance & insurance", score: 61, high: false },
+      { zh: "紡織與成衣", en: "Textiles & apparel", score: 29, high: true }
+    ];
+
+    function name(c) { return lang === "zh-TW" ? c.zh : c.en; }
+
+    function ringHTML(c) {
+      var r = 34, C = 2 * Math.PI * r, off = C * (1 - c.score / 100);
+      var color = c.score < 35 ? "var(--warn)" : "var(--primary)";
+      return '<div class="ring-cell">' +
+        '<svg viewBox="0 0 88 88" width="88" height="88" role="img" aria-label="' + name(c) + ' ' + c.score + '%">' +
+          '<circle cx="44" cy="44" r="' + r + '" fill="none" style="stroke:var(--border)" stroke-width="8"/>' +
+          '<circle cx="44" cy="44" r="' + r + '" fill="none" style="stroke:' + color + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '" transform="rotate(-90 44 44)"/>' +
+          '<text x="44" y="50" text-anchor="middle" font-size="17" font-weight="600" style="fill:var(--ink)">' + c.score + '%</text>' +
+        '</svg>' +
+        '<div class="ring-label">' + name(c) + '</div>' +
+      '</div>';
+    }
+
+    function renderRings() {
+      document.getElementById("ring-grid").innerHTML = CATS.map(ringHTML).join("");
+    }
+
+    function renderSuggestion() {
+      var sorted = CATS.slice().sort(function (a, b) { return a.score - b.score; });
+      var low = sorted.slice(0, 3);
+      var top = sorted[sorted.length - 1];
+      var lowCount = CATS.filter(function (c) { return c.score < 35; }).length;
+      var zh = lang === "zh-TW";
+      var lowNames = low.map(name).join("、");
+      var html = zh
+        ? '<p>1. 優先協助 <strong>' + lowNames + '</strong> 制定減碳路徑，設定階段性目標，並提供顧問資源。</p>' +
+          '<p>2. <strong>' + name(top) + '</strong> 進度較佳，可延續綠色貸款或永續連結貸款，作為同業示範案例。</p>' +
+          '<p>3. 目前共 ' + lowCount + ' 個類別低於 35%，建議下一年度列為重點追蹤，並每季檢視一次。</p>'
+        : '<p>1. Prioritise <strong>' + lowNames + '</strong> for transition-plan design, with staged targets and advisory support.</p>' +
+          '<p>2. <strong>' + name(top) + '</strong> is further ahead; extend green or sustainability-linked loans and use it as a peer case study.</p>' +
+          '<p>3. ' + lowCount + ' categories are below 35%. Track them as priorities next year, reviewed quarterly.</p>';
+      document.getElementById("ai-suggestion").innerHTML = html;
+    }
+
     function apply() {
       var zh = lang === "zh-TW";
       document.documentElement.lang = zh ? "zh-Hant" : "en";
@@ -103,6 +207,8 @@
         el.innerHTML = zh ? el.dataset.zh : el.dataset.en;
       });
       document.getElementById("lang-toggle").textContent = zh ? "EN" : "中文";
+      renderRings();
+      renderSuggestion();
     }
 
     document.getElementById("lang-toggle").addEventListener("click", function () {
