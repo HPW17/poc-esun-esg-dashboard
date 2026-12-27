@@ -44,6 +44,18 @@
       font-size: var(--fs-small);
       color: var(--ink-muted);
     }
+    .chart-box {
+      position: relative;
+      height: 340px;
+      margin-top: 12px;
+    }
+    .takeaways {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      color: var(--ink);
+    }
+    .takeaways li { margin-bottom: 8px; }
+    .takeaways li:last-child { margin-bottom: 0; }
     .ai-box {
       margin-top: 16px;
       padding: 16px 18px;
@@ -105,9 +117,7 @@
     }
     .detail dt { color: var(--ink-muted); font-size: var(--fs-small); }
     .detail dd { margin: 0; color: var(--ink); }
-    .register {
-      margin-top: 24px;
-    }
+    .register { margin-top: 24px; }
     .register summary {
       cursor: pointer;
       font-weight: 600;
@@ -133,6 +143,7 @@
     }
     @media (max-width: 560px) {
       .ring-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chart-box { height: 300px; }
     }
   </style>
   <script src="js/theme.js"></script>
@@ -161,60 +172,76 @@
 
       <header class="page-header">
         <h1 data-zh="範疇三：投融資與供應鏈排放" data-en="Scope 3: Financed and Supply-Chain Emissions">範疇三：投融資與供應鏈排放</h1>
-        <p class="lead" data-zh="銀行的大部分碳排來自範疇三。這一頁說明規模、來源與目前的因應方式。" data-en="Most of a bank's emissions come from Scope 3. This page explains the scale, the sources and the current response.">銀行的大部分碳排來自範疇三。這一頁說明規模、來源與目前的因應方式。</p>
+        <p class="lead" data-zh="銀行的大部分碳排來自範疇三。這一頁說明轉型進度、落後之處，以及下一步的行動重點。" data-en="Most of a bank's emissions come from Scope 3. This page shows transition progress, where we lag, and where to act next.">銀行的大部分碳排來自範疇三。這一頁說明轉型進度、落後之處，以及下一步的行動重點。</p>
         <div class="export-row">
           <button id="copy-summary" class="btn" type="button" data-zh="複製報告摘要" data-en="Copy report summary">複製報告摘要</button>
           <span id="export-status" class="export-status" aria-live="polite"></span>
         </div>
       </header>
 
-      <div class="grid grid--two">
-        <article class="card">
-          <div class="card__title" data-zh="2023 年範疇三占比（已公開）" data-en="Scope 3 share, 2023 (published)">2023 年範疇三占比（已公開）</div>
-          <p class="kpi-number summary-value">98%+</p>
-          <p class="card__takeaway" data-zh="玉山金控 2023 年溫室氣體排放量共 542.8 萬噸，範疇一＋二僅約 2 萬噸。" data-en="E.SUN Financial's 2023 greenhouse gas emissions totalled 5.428 million tonnes, of which Scope 1+2 was only about 20,000 tonnes.">玉山金控 2023 年溫室氣體排放量共 542.8 萬噸，範疇一＋二僅約 2 萬噸。</p>
-          <p class="card__footnote" data-zh="來源：中央社，2024 年 11 月 17 日報導，玉山金永續長張綸宇說明。" data-en="Source: Central News Agency, 17 Nov 2024, interview with E.SUN's sustainability officer.">來源：中央社，2024 年 11 月 17 日報導，玉山金永續長張綸宇說明。</p>
-        </article>
+      <article class="card">
+        <p class="card__takeaway" data-zh="背景：2023 年範疇三占玉山金控溫室氣體排放量 98% 以上，約為範疇一＋二的 270 倍。因此轉型重點在於投融資與供應鏈。" data-en="Context: in 2023, Scope 3 made up over 98% of E.SUN Financial's greenhouse gas emissions, about 270 times Scope 1+2. The transition therefore depends on financing and the supply chain.">背景：2023 年範疇三占玉山金控溫室氣體排放量 98% 以上，約為範疇一＋二的 270 倍。因此轉型重點在於投融資與供應鏈。</p>
+        <p class="card__footnote" data-zh="來源：中央社，2024 年 11 月 17 日報導（已公開）。270 倍為依公開的總排放量與範疇一＋二數字換算。" data-en="Source: Central News Agency, 17 Nov 2024 (published). The 270× ratio is calculated from the published total and Scope 1+2 figures.">來源：中央社，2024 年 11 月 17 日報導（已公開）。270 倍為依公開的總排放量與範疇一＋二數字換算。</p>
+      </article>
 
-        <article class="card">
-          <div class="card__title" data-zh="規模比較（2023 年，已公開）" data-en="Scale comparison, 2023 (published)">規模比較（2023 年，已公開）</div>
-          <p class="card__takeaway" data-zh="範疇一＋二：約 20,120 公噸" data-en="Scope 1+2: about 20,120 t">範疇一＋二：約 20,120 公噸</p>
-          <div class="progress big"><div class="progress__bar" style="width:2%"></div></div>
-          <p class="card__takeaway" style="margin-top:16px" data-zh="全部排放：約 5,428,000 公噸" data-en="Total emissions: about 5,428,000 t">全部排放：約 5,428,000 公噸</p>
-          <div class="progress big"><div class="progress__bar" style="width:100%;background:var(--data-blue, #2F6FA3)"></div></div>
-          <p class="card__footnote" data-zh="範疇一＋二的條形已放大至可見寬度，實際比例約 0.4%。" data-en="The Scope 1+2 bar is enlarged to be visible; the actual share is about 0.4%.">範疇一＋二的條形已放大至可見寬度，實際比例約 0.4%。</p>
+      <div class="grid grid--kpi" style="margin-top:24px">
+        <article class="card kpi">
+          <div class="card__title" data-zh="整體轉型覆蓋率（示意）" data-en="Overall transition coverage (illustrative)">整體轉型覆蓋率（示意）</div>
+          <p class="kpi-number" id="kpi-overall">–</p>
+          <p class="card__takeaway" id="kpi-pace"></p>
+        </article>
+        <article class="card kpi">
+          <div class="card__title" data-zh="高碳排類別覆蓋率（示意）" data-en="High-carbon coverage (illustrative)">高碳排類別覆蓋率（示意）</div>
+          <p class="kpi-number" id="kpi-high">–</p>
+          <p class="card__takeaway" id="kpi-high-note"></p>
+        </article>
+        <article class="card kpi">
+          <div class="card__title" data-zh="低碳排類別覆蓋率（示意）" data-en="Low-carbon coverage (illustrative)">低碳排類別覆蓋率（示意）</div>
+          <p class="kpi-number" id="kpi-low">–</p>
+          <p class="card__takeaway" id="kpi-low-note"></p>
         </article>
       </div>
 
       <article class="card" style="margin-top:24px">
-        <div class="card__title" data-zh="範疇三的主要來源（示意）" data-en="Main Scope 3 sources (illustrative)">範疇三的主要來源（示意）</div>
-        <p class="card__takeaway" data-zh="投融資部位通常是銀行範疇三中最大的來源。以下比例為示意，並非玉山公布的數字。" data-en="Financed emissions are usually the largest Scope 3 source for a bank. The split below is illustrative and not a figure E.SUN has published.">投融資部位通常是銀行範疇三中最大的來源。以下比例為示意，並非玉山公布的數字。</p>
-        <p style="margin:12px 0"><strong data-zh="投融資部位（示意 85%）" data-en="Financed emissions (illustrative 85%)">投融資部位（示意 85%）</strong></p>
-        <div class="progress big"><div class="progress__bar" style="width:85%"></div></div>
-        <p style="margin:12px 0"><strong data-zh="供應鏈與採購（示意 10%）" data-en="Supply chain and procurement (illustrative 10%)">供應鏈與採購（示意 10%）</strong></p>
-        <div class="progress big"><div class="progress__bar" style="width:10%;background:var(--data-blue, #2F6FA3)"></div></div>
-        <p style="margin:12px 0"><strong data-zh="其他（示意 5%）" data-en="Other (illustrative 5%)">其他（示意 5%）</strong></p>
-        <div class="progress big"><div class="progress__bar" style="width:5%;background:var(--accent, #8E7328)"></div></div>
-        <p class="card__footnote" data-zh="玉山未公開此拆分。投融資占比的說明參考產業資料。" data-en="E.SUN has not published this split. The description of financed emissions draws on industry sources.">玉山未公開此拆分。投融資占比的說明參考產業資料。</p>
+        <div class="card__title" data-zh="管理層重點（示意）" data-en="Key takeaways for management (illustrative)">管理層重點（示意）</div>
+        <ul class="takeaways" id="takeaways"></ul>
+        <p class="card__footnote" data-zh="高碳排類別定義見下方 12 類別架構；所有數字皆為示意，由各類別資料即時計算。" data-en="High-carbon categories are defined in the 12-category framework below. All figures are illustrative and calculated live from the category data.">高碳排類別定義見下方 12 類別架構；所有數字皆為示意，由各類別資料即時計算。</p>
       </article>
 
       <div class="grid grid--two" style="margin-top:24px">
         <article class="card">
           <div class="card__title" data-zh="低碳轉型計畫（示意）" data-en="Low-carbon transition plan (illustrative)">低碳轉型計畫（示意）</div>
-          <p class="card__takeaway" data-zh="將投融資分為 12 大類別，其中 8 類屬高碳排產業，用來評估企業減碳成熟度。各類別的進度為示意數字。" data-en="Financing is split into 12 categories, 8 of them high-carbon, to assess each company's decarbonisation maturity. Progress figures per category are illustrative.">將投融資分為 12 大類別，其中 8 類屬高碳排產業，用來評估企業減碳成熟度。各類別的進度為示意數字。</p>
+          <p class="card__takeaway" data-zh="將投融資分為 12 大類別，其中 8 類屬高碳排產業，用來評估企業減碳成熟度。" data-en="Financing is split into 12 categories, 8 of them high-carbon, to assess each company's decarbonisation maturity.">將投融資分為 12 大類別，其中 8 類屬高碳排產業，用來評估企業減碳成熟度。</p>
           <div class="ring-grid" id="ring-grid"></div>
           <p class="ring-hint" data-zh="點選任一圓環查看該類別的細節。" data-en="Click any ring to see that category's details.">點選任一圓環查看該類別的細節。</p>
           <p class="card__footnote" data-zh="進度 = 該類別中已納入低碳轉型計畫的部位占比（示意）。低於 35% 以橘色標示。來源：優分析，2025 年 10 月 14 日報導（12 類別架構）。" data-en="Progress = share of the category's exposure covered by a transition plan (illustrative). Below 35% is shown in orange. Source: uAnalyze, 14 Oct 2025 (12-category framework).">進度 = 該類別中已納入低碳轉型計畫的部位占比（示意）。低於 35% 以橘色標示。來源：優分析，2025 年 10 月 14 日報導（12 類別架構）。</p>
         </article>
 
         <article class="card">
+          <div class="card__title" data-zh="融資排放與轉型覆蓋率（示意）" data-en="Financed emissions vs. transition coverage (illustrative)">融資排放與轉型覆蓋率（示意）</div>
+          <p class="card__takeaway" data-zh="左上角為優先行動區：覆蓋率低、融資排放高。" data-en="Top-left is the priority zone: low coverage, high financed emissions.">左上角為優先行動區：覆蓋率低、融資排放高。</p>
+          <div class="chart-box">
+            <canvas id="bubble" role="img" aria-label="Bubble chart of financed emissions against transition coverage"></canvas>
+          </div>
+          <p class="card__footnote" data-zh="氣泡大小代表暴險金額。橘色為優先行動類別（覆蓋率低於 50%，且融資排放高於 50 萬 tCO₂e）。點選氣泡可查看細節。" data-en="Bubble size shows exposure. Orange marks priority categories (coverage below 50% and financed emissions above 500,000 tCO₂e). Click a bubble for details.">氣泡大小代表暴險金額。橘色為優先行動類別（覆蓋率低於 50%，且融資排放高於 50 萬 tCO₂e）。點選氣泡可查看細節。</p>
+        </article>
+      </div>
+
+      <div class="grid grid--two" style="margin-top:24px">
+        <article class="card">
           <div class="card__title" data-zh="策略方向" data-en="Strategic approach">策略方向</div>
           <p class="card__takeaway" data-zh="不直接排除高碳產業，而是透過金融工具與顧問資源，協助企業逐步升級。" data-en="Rather than excluding high-carbon industries, E.SUN uses financial tools and advisory resources to help companies upgrade step by step.">不直接排除高碳產業，而是透過金融工具與顧問資源，協助企業逐步升級。</p>
           <p class="card__footnote" data-zh="來源：玉山金控董事長黃男州於 2025 年 10 月的公開說明。" data-en="Source: public remarks by E.SUN Financial chairman Huang Nan-chou, Oct 2025.">來源：玉山金控董事長黃男州於 2025 年 10 月的公開說明。</p>
           <div class="ai-box">
-            <span class="ai-tag" data-zh="AI 策略建議（示意，依上方 12 類別進度產生）" data-en="AI strategy suggestion (illustrative, generated from the 12 category scores above)">AI 策略建議（示意，依上方 12 類別進度產生）</span>
+            <span class="ai-tag" data-zh="AI 策略建議（示意，依上方類別資料產生）" data-en="AI strategy suggestion (illustrative, generated from the category data above)">AI 策略建議（示意，依上方類別資料產生）</span>
             <div id="ai-suggestion"></div>
           </div>
+        </article>
+
+        <article class="card">
+          <div class="card__title" data-zh="2030 年目標路徑（示意）" data-en="Path to 2030 target (illustrative)">2030 年目標路徑（示意）</div>
+          <p class="card__takeaway" id="target-text"></p>
+          <p class="card__footnote" data-zh="目標 70% 為示意數字，並非玉山公布的目標。所需步調以 2026 年的整體覆蓋率為起點，線性計算。" data-en="The 70% target is illustrative and not a figure E.SUN has published. Required pace is a straight line from the 2026 overall coverage.">目標 70% 為示意數字，並非玉山公布的目標。所需步調以 2026 年的整體覆蓋率為起點，線性計算。</p>
         </article>
       </div>
 
@@ -234,7 +261,7 @@
               <td data-zh="中央社報導（玉山金永續長說明）" data-en="Central News Agency (E.SUN sustainability officer)">中央社報導（玉山金永續長說明）</td>
               <td>2024-11-17</td>
               <td data-zh="已公開" data-en="Published">已公開</td>
-              <td data-zh="範疇三占比 98%+、範疇一＋二與全部排放量" data-en="Scope 3 share 98%+, Scope 1+2 and total emissions">範疇三占比 98%+、範疇一＋二與全部排放量</td>
+              <td data-zh="範疇三占比 98%+、範疇一＋二與全部排放量（270 倍為換算）" data-en="Scope 3 share 98%+, Scope 1+2 and total emissions (270× is calculated)">範疇三占比 98%+、範疇一＋二與全部排放量（270 倍為換算）</td>
             </tr>
             <tr>
               <td data-zh="優分析報導（12 類別架構）" data-en="uAnalyze report (12-category framework)">優分析報導（12 類別架構）</td>
@@ -249,22 +276,22 @@
               <td data-zh="策略方向" data-en="Strategic approach">策略方向</td>
             </tr>
             <tr>
-              <td data-zh="投融資與供應鏈拆分" data-en="Financed and supply-chain split">投融資與供應鏈拆分</td>
+              <td data-zh="各類別覆蓋率、暴險金額、融資排放、PCAF 分數與負責單位" data-en="Category coverage, exposure, financed emissions, PCAF scores and owners">各類別覆蓋率、暴險金額、融資排放、PCAF 分數與負責單位</td>
               <td>—</td>
               <td data-zh="示意" data-en="Illustrative">示意</td>
-              <td data-zh="85% / 10% / 5% 長條圖" data-en="85% / 10% / 5% bars">85% / 10% / 5% 長條圖</td>
+              <td data-zh="圓環、氣泡圖、細節面板、整體與分組覆蓋率、管理層重點" data-en="Rings, bubble chart, detail panel, overall and grouped coverage, management takeaways">圓環、氣泡圖、細節面板、整體與分組覆蓋率、管理層重點</td>
             </tr>
             <tr>
-              <td data-zh="12 類別進度、暴險金額、排放量、PCAF 分數與負責單位" data-en="Category progress, exposure, emissions, PCAF scores and owners">12 類別進度、暴險金額、排放量、PCAF 分數與負責單位</td>
+              <td data-zh="2030 年 70% 目標與所需步調" data-en="2030 target of 70% and required pace">2030 年 70% 目標與所需步調</td>
               <td>—</td>
               <td data-zh="示意" data-en="Illustrative">示意</td>
-              <td data-zh="圓環、細節面板、複製摘要" data-en="Rings, detail panel, copied summary">圓環、細節面板、複製摘要</td>
+              <td data-zh="目標路徑與每年所需百分點" data-en="Target path and required points per year">目標路徑與每年所需百分點</td>
             </tr>
             <tr>
               <td data-zh="AI 策略建議" data-en="AI strategy suggestion">AI 策略建議</td>
               <td>—</td>
               <td data-zh="示意" data-en="Illustrative">示意</td>
-              <td data-zh="依上方類別進度以規則產生" data-en="Rule-based from the category scores above">依上方類別進度以規則產生</td>
+              <td data-zh="依上方類別資料以規則產生" data-en="Rule-based from the category data above">依上方類別資料以規則產生</td>
             </tr>
           </tbody>
         </table>
@@ -282,6 +309,7 @@
   <div id="detail-body"></div>
 </aside>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
   (function () {
     var KEY = "esg-lang";
@@ -296,7 +324,8 @@
     };
 
     // All figures are illustrative (示意).
-    // score = share of exposure covered by a transition plan; exp = exposure in NT$ 億; em = financed tCO2e; pcaf = data quality 1–5
+    // score = share of exposure covered by a transition plan (%)
+    // exp = exposure (NT$ 億); em = financed emissions (tCO2e); pcaf = data quality 1–5
     var CATS = [
       { zh: "電子資訊", en: "Electronics & IT", score: 72, high: false, exp: 180, em: 420000, pcaf: 3, owner: "tech",
         next: { zh: "與 3 家 IC 設計客戶確認範疇一＋二數據", en: "Confirm Scope 1+2 data with 3 IC design clients" } },
@@ -324,9 +353,20 @@
         next: { zh: "與出口客戶確認減碳目標", en: "Confirm decarbonisation targets with export clients" } }
     ];
 
+    var EM_THRESHOLD = 500000;   // tCO2e
+    var COVER_THRESHOLD = 50;    // %
+    var TARGET = 70;             // % by 2030 (illustrative)
+    var BASE_YEAR = 2026;
+    var TARGET_YEAR = 2030;
+
     var openIdx = null;
+    var bubble = null;
 
     function name(c) { return lang === "zh-TW" ? c.zh : c.en; }
+
+    function cssV(v) {
+      return getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+    }
 
     function statusOf(score) {
       if (score >= 60) return { zh: "已核准計畫", en: "Plan approved" };
@@ -337,6 +377,80 @@
     function statusText(score) {
       var s = statusOf(score);
       return lang === "zh-TW" ? s.zh : s.en;
+    }
+
+    function isPriority(c) {
+      return c.score < COVER_THRESHOLD && c.em >= EM_THRESHOLD;
+    }
+
+    // Exposure-weighted coverage for a list of categories
+    function weighted(list) {
+      var exp = list.reduce(function (s, c) { return s + c.exp; }, 0);
+      if (!exp) return 0;
+      var sum = list.reduce(function (s, c) { return s + c.exp * c.score; }, 0);
+      return Math.round(sum / exp);
+    }
+
+    function metrics() {
+      var high = CATS.filter(function (c) { return c.high; });
+      var low = CATS.filter(function (c) { return !c.high; });
+      var totalExp = CATS.reduce(function (s, c) { return s + c.exp; }, 0);
+      var totalEm = CATS.reduce(function (s, c) { return s + c.em; }, 0);
+      var highExp = high.reduce(function (s, c) { return s + c.exp; }, 0);
+      var highEm = high.reduce(function (s, c) { return s + c.em; }, 0);
+      var overall = weighted(CATS);
+      var highCov = weighted(high);
+      var lowCov = weighted(low);
+      var years = TARGET_YEAR - BASE_YEAR;
+      return {
+        overall: overall,
+        high: highCov,
+        low: lowCov,
+        pace: ((TARGET - overall) / years).toFixed(1),
+        highExpShare: Math.round(highExp / totalExp * 100),
+        highEmShare: Math.round(highEm / totalEm * 100),
+        priorities: CATS.filter(isPriority)
+      };
+    }
+
+    function renderKpis() {
+      var m = metrics();
+      var zh = lang === "zh-TW";
+      document.getElementById("kpi-overall").textContent = m.overall + "%";
+      document.getElementById("kpi-pace").textContent = zh
+        ? "目標 " + TARGET + "%（" + TARGET_YEAR + " 年，示意）· 每年需增加約 " + m.pace + " 個百分點"
+        : "Target " + TARGET + "% by " + TARGET_YEAR + " (illustrative) · needs about " + m.pace + " points per year";
+      document.getElementById("kpi-high").textContent = m.high + "%";
+      document.getElementById("kpi-high-note").textContent = zh
+        ? "落後整體 " + (m.overall - m.high) + " 個百分點"
+        : m.overall - m.high + " points behind the overall average";
+      document.getElementById("kpi-low").textContent = m.low + "%";
+      document.getElementById("kpi-low-note").textContent = zh
+        ? "領先整體 " + (m.low - m.overall) + " 個百分點"
+        : m.low - m.overall + " points ahead of the overall average";
+      document.getElementById("target-text").textContent = zh
+        ? "以目前整體覆蓋率 " + m.overall + "% 計算，要在 " + TARGET_YEAR + " 年達到 " + TARGET + "%，每年需增加約 " + m.pace + " 個百分點。"
+        : "From the current overall coverage of " + m.overall + "%, reaching " + TARGET + "% by " + TARGET_YEAR + " requires about " + m.pace + " points a year.";
+    }
+
+    function renderTakeaways() {
+      var m = metrics();
+      var zh = lang === "zh-TW";
+      var priorityNames = m.priorities.map(name).join(zh ? "、" : ", ");
+      var items = zh
+        ? [
+            "高碳排類別占暴險約 " + m.highExpShare + "%，卻占融資排放約 " + m.highEmShare + "%。",
+            "高碳排類別的覆蓋率比低碳排類別低 " + (m.low - m.high) + " 個百分點，是目前最大的缺口。",
+            "優先行動類別（覆蓋率低於 50%，融資排放高於 50 萬 tCO₂e）：" + priorityNames + "。"
+          ]
+        : [
+            "High-carbon categories hold about " + m.highExpShare + "% of exposure but about " + m.highEmShare + "% of financed emissions.",
+            "High-carbon coverage trails low-carbon coverage by " + (m.low - m.high) + " points, the biggest gap today.",
+            "Priority categories (coverage below 50% and financed emissions above 500,000 tCO₂e): " + priorityNames + "."
+          ];
+      document.getElementById("takeaways").innerHTML = items.map(function (s) {
+        return "<li>" + s + "</li>";
+      }).join("");
     }
 
     function ringHTML(c, i) {
@@ -381,6 +495,97 @@
         .map(function (s) { return "<p>" + s + "</p>"; }).join("");
     }
 
+    function quadLabels() {
+      return lang === "zh-TW"
+        ? { TL: "優先行動", TR: "擴大支持", BL: "持續觀察", BR: "作為示範" }
+        : { TL: "Act now", TR: "Scale support", BL: "Monitor", BR: "Showcase" };
+    }
+
+    var quadrantPlugin = {
+      id: "quadrants",
+      afterDraw: function (chart) {
+        var a = chart.chartArea, x = chart.scales.x, y = chart.scales.y;
+        if (!a) return;
+        var ctx = chart.ctx;
+        var xm = x.getPixelForValue(COVER_THRESHOLD);
+        var ym = y.getPixelForValue(EM_THRESHOLD);
+        var L = quadLabels();
+        ctx.save();
+        ctx.strokeStyle = cssV("--border");
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(xm, a.top); ctx.lineTo(xm, a.bottom);
+        ctx.moveTo(a.left, ym); ctx.lineTo(a.right, ym);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = cssV("--ink-muted");
+        ctx.font = "12px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(L.TL, a.left + 8, a.top + 16);
+        ctx.fillText(L.BL, a.left + 8, a.bottom - 8);
+        ctx.textAlign = "right";
+        ctx.fillText(L.TR, a.right - 8, a.top + 16);
+        ctx.fillText(L.BR, a.right - 8, a.bottom - 8);
+        ctx.restore();
+      }
+    };
+
+    function renderBubble() {
+      var zh = lang === "zh-TW";
+      var warn = cssV("--warn"), main = cssV("--primary");
+      var colors = CATS.map(function (c) { return (isPriority(c) ? warn : main) + "B3"; });
+      var borders = CATS.map(function (c) { return isPriority(c) ? warn : main; });
+      if (bubble) bubble.destroy();
+      Chart.defaults.color = cssV("--ink-muted");
+      Chart.defaults.borderColor = cssV("--border");
+      bubble = new Chart(document.getElementById("bubble"), {
+        type: "bubble",
+        data: {
+          datasets: [{
+            label: zh ? "類別" : "Categories",
+            data: CATS.map(function (c) {
+              return { x: c.score, y: c.em, r: 4 + Math.sqrt(c.exp) * 1.1 };
+            }),
+            backgroundColor: colors,
+            borderColor: borders,
+            borderWidth: 1.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  var c = CATS[ctx.dataIndex];
+                  return zh
+                    ? [name(c), "覆蓋率 " + c.score + "%", "融資排放 " + c.em.toLocaleString("en-US") + " tCO₂e", "暴險 NT$ " + c.exp + " 億（示意）"]
+                    : [name(c), "Coverage " + c.score + "%", "Financed emissions " + c.em.toLocaleString("en-US") + " tCO₂e", "Exposure NT$ " + c.exp + " hundred million (illustrative)"];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0, max: 100,
+              title: { display: true, text: zh ? "轉型覆蓋率（%）" : "Transition coverage (%)" }
+            },
+            y: {
+              min: 0,
+              title: { display: true, text: zh ? "融資排放（tCO₂e）" : "Financed emissions (tCO₂e)" },
+              ticks: { callback: function (v) { return Number(v).toLocaleString("en-US"); } }
+            }
+          },
+          onClick: function (evt, els) {
+            if (els.length) openDetail(els[0].index);
+          }
+        },
+        plugins: [quadrantPlugin]
+      });
+    }
+
     function renderDetail(i) {
       var c = CATS[i];
       var zh = lang === "zh-TW";
@@ -397,6 +602,8 @@
           '<dd>' + c.pcaf + ' / 5</dd>' +
           '<dt>' + (zh ? "負責單位" : "Owner") + '</dt>' +
           '<dd>' + (zh ? o.zh : o.en) + '</dd>' +
+          '<dt>' + (zh ? "優先行動" : "Priority") + '</dt>' +
+          '<dd>' + (isPriority(c) ? (zh ? "是" : "Yes") : (zh ? "否" : "No")) + '</dd>' +
         '</dl>' +
         '<p><strong>' + (zh ? "下一步行動" : "Next action") + '</strong></p>' +
         '<p>' + (zh ? c.next.zh : c.next.en) + '</p>' +
@@ -419,18 +626,29 @@
 
     function summaryText() {
       var zh = lang === "zh-TW";
+      var m = metrics();
       var lines = [];
       lines.push(zh
         ? "範疇三：投融資與供應鏈排放（除標明示意者外，皆為已公開數據）"
         : "Scope 3: Financed and Supply-Chain Emissions (published unless marked illustrative)");
       lines.push(zh
-        ? "2023 年範疇三占比 98% 以上（來源：中央社，2024 年 11 月 17 日）。"
-        : "Scope 3 was over 98% of 2023 emissions (source: Central News Agency, 17 Nov 2024).");
-      lines.push(zh
-        ? "範疇一＋二約 20,120 公噸，全部排放約 5,428,000 公噸。"
-        : "Scope 1+2 about 20,120 t; total emissions about 5,428,000 t.");
+        ? "2023 年範疇三占比 98% 以上，約為範疇一＋二的 270 倍（來源：中央社，2024 年 11 月 17 日）。"
+        : "In 2023 Scope 3 was over 98% of emissions, about 270 times Scope 1+2 (source: Central News Agency, 17 Nov 2024).");
       lines.push("");
-      lines.push(zh ? "12 類別低碳轉型進度（示意）：" : "12-category transition progress (illustrative):");
+      lines.push(zh ? "轉型進度（示意）：" : "Transition progress (illustrative):");
+      lines.push(zh
+        ? "- 整體覆蓋率 " + m.overall + "%，目標 " + TARGET + "%（" + TARGET_YEAR + " 年），每年需增加約 " + m.pace + " 個百分點"
+        : "- Overall coverage " + m.overall + "%, target " + TARGET + "% by " + TARGET_YEAR + ", needs about " + m.pace + " points per year");
+      lines.push(zh
+        ? "- 高碳排類別 " + m.high + "%，低碳排類別 " + m.low + "%"
+        : "- High-carbon " + m.high + "%, low-carbon " + m.low + "%");
+      lines.push("");
+      lines.push(zh ? "管理層重點（示意）：" : "Key takeaways (illustrative):");
+      document.querySelectorAll("#takeaways li").forEach(function (li) {
+        lines.push("- " + li.textContent);
+      });
+      lines.push("");
+      lines.push(zh ? "12 類別轉型覆蓋率（示意）：" : "12-category transition coverage (illustrative):");
       CATS.forEach(function (c) {
         lines.push("- " + name(c) + ": " + c.score + "% (" + statusText(c.score) + ")");
       });
@@ -493,6 +711,10 @@
 
     document.getElementById("copy-summary").addEventListener("click", copySummary);
 
+    window.addEventListener("themechange", function () {
+      renderBubble();
+    });
+
     function apply() {
       var zh = lang === "zh-TW";
       document.documentElement.lang = zh ? "zh-Hant" : "en";
@@ -501,8 +723,11 @@
         el.innerHTML = zh ? el.dataset.zh : el.dataset.en;
       });
       document.getElementById("lang-toggle").textContent = zh ? "EN" : "中文";
+      renderKpis();
+      renderTakeaways();
       renderRings();
       renderSuggestion();
+      renderBubble();
       if (openIdx !== null) renderDetail(openIdx);
     }
 
