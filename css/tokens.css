@@ -4,13 +4,14 @@
   --primary-text: #087565;
   --primary-soft: #E2F3EF;
   --accent: #8E7328;
+  --accent-text: #6E5A1E;
   --accent-soft: #F4EEDA;
 
   /* Colour: supporting */
   --data-blue: #2F6FA3;
   --data-sky: #8FC7DB;
-  --growth: #5DAE8B;
-  --warn: #C65D21;
+  --growth: #3E9873;
+  --warn: #A94A17;
   --alert: #B42318;
 
   /* Colour: neutrals */
@@ -19,14 +20,14 @@
   --bg: #F8F7F2;
   --surface: #FFFFFF;
   --border: #E3E6E1;
-  --target: #9AA3AD;
+  --target: #7A848F;
 
   /* Typography */
   --font-sans: "Noto Sans TC", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --fs-h1: 32px;
   --fs-h2: 20px;
-  --fs-body: 16px;
-  --fs-small: 13px;
+  --fs-body: 18px;
+  --fs-small: 14px;
   --fs-kpi: 48px;
   --lh-body: 1.6;
   --lh-zh: 1.8;
@@ -44,4 +45,32 @@
   /* Motion */
   --dur-fast: 200ms;
   --dur-base: 300ms;
+
+  color-scheme: light;
+}
+
+/* Dark mode: activated by setting data-theme="dark" on <html>.
+   Values are a starting point and have not been contrast-checked yet. */
+[data-theme="dark"] {
+  --primary: #3CC4AA;
+  --primary-text: #6FD8C3;
+  --primary-soft: #173A36;
+  --accent: #C9A94F;
+  --accent-text: #E0C878;
+  --accent-soft: #2B2616;
+
+  --data-blue: #6AA8D8;
+  --data-sky: #5C9FB8;
+  --growth: #7CC9A4;
+  --warn: #E08A55;
+  --alert: #F07A6E;
+
+  --ink: #E8EEF3;
+  --ink-muted: #9FB0BD;
+  --bg: #0F1E2B;
+  --surface: #16293A;
+  --border: #2A3D4F;
+  --target: #6B7A88;
+
+  color-scheme: dark;
 }
